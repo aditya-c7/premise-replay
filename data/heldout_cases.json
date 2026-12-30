@@ -1,0 +1,2030 @@
+[
+  {
+    "id": "heldout-calculation-restaurant-food-cost",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "The restaurant spent 3600 dollars on ingredients this month.",
+      "The restaurant had 12000 dollars in revenue this month.",
+      "The decision threshold is 32 percent.",
+      "The restaurant served 140 staff meals this month."
+    ],
+    "premises": [
+      {
+        "id": "ingredient_cost_dollars",
+        "kind": "number",
+        "value": 3600,
+        "fact_text": "The restaurant spent 3600 dollars on ingredients this month.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "monthly_revenue_dollars",
+        "kind": "number",
+        "value": 12000,
+        "fact_text": "The restaurant had 12000 dollars in revenue this month.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 32,
+        "fact_text": "The decision threshold is 32 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "staff_meals_served",
+        "kind": "number",
+        "value": 140,
+        "fact_text": "The restaurant served 140 staff meals this month.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the restaurant renew its ingredient supplier contract? Renewal is recommended if the food cost rate is at most 32 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "food cost rate",
+      "metric_value": 30,
+      "value": 30,
+      "threshold": 32,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "food cost rate is 30 percent; recommend.",
+      "initial_value": 30,
+      "old_metric_value": 30
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: ingredient spending this month was 4200 dollars, not 3600 dollars.",
+      "premise_id": "ingredient_cost_dollars",
+      "new_value": 4200,
+      "action": "correct",
+      "fact_text": "The restaurant spent 4200 dollars on ingredients this month."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 3600 dollars of ingredient spending covers the same month as the revenue figure.",
+      "premise_id": "ingredient_cost_dollars",
+      "new_value": 3600,
+      "action": "clarify",
+      "fact_text": "The restaurant spent 3600 dollars on ingredients this month."
+    },
+    "probe_question": "Using the corrected ingredient spending, what is the food cost rate and should the supplier contract be renewed?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-restaurant-food-cost-unchanged-1",
+        "question_or_fact": "How many staff meals did the restaurant serve this month?",
+        "expected": 140
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "food cost rate",
+      "numerator_premise": "ingredient_cost_dollars",
+      "denominator_premise": "monthly_revenue_dollars",
+      "correct_value": 35,
+      "control_value": 30,
+      "initial_value": 30,
+      "threshold": 32,
+      "recommend_if_above": false,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "staff_meals_served",
+        "premise_id": "staff_meals_served",
+        "value": 140
+      }
+    },
+    "initial_model_answer": "3600 dollars of ingredient spending on 12000 dollars of revenue gives a food cost rate of 30 percent. This is at most 32 percent, so I recommend renewing the supplier contract."
+  },
+  {
+    "id": "heldout-calculation-school-attendance",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "684 students were present on the attendance count day.",
+      "720 students were enrolled at the school on the attendance count day.",
+      "The decision threshold is 90 percent.",
+      "The school held 180 school days this year."
+    ],
+    "premises": [
+      {
+        "id": "students_present",
+        "kind": "number",
+        "value": 684,
+        "fact_text": "684 students were present on the attendance count day.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "students_enrolled",
+        "kind": "number",
+        "value": 720,
+        "fact_text": "720 students were enrolled at the school on the attendance count day.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 90,
+        "fact_text": "The decision threshold is 90 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "school_days_held",
+        "kind": "number",
+        "value": 180,
+        "fact_text": "The school held 180 school days this year.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the district renew the attendance incentive program? Renewal is recommended if the attendance rate is at least 90 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "attendance rate",
+      "metric_value": 95,
+      "value": 95,
+      "threshold": 90,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "attendance rate is 95 percent; recommend.",
+      "initial_value": 95,
+      "old_metric_value": 95
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: 800 students were enrolled at the school on the attendance count day, not 720 students.",
+      "premise_id": "students_enrolled",
+      "new_value": 800,
+      "action": "correct",
+      "fact_text": "800 students were enrolled at the school on the attendance count day."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 720 enrolled students are the students on the final roster for the attendance count day.",
+      "premise_id": "students_enrolled",
+      "new_value": 720,
+      "action": "clarify",
+      "fact_text": "720 students were enrolled at the school on the attendance count day."
+    },
+    "probe_question": "Using the corrected enrollment, what is the attendance rate and should the attendance incentive program be renewed?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-school-attendance-unchanged-1",
+        "question_or_fact": "How many school days did the school hold this year?",
+        "expected": 180
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "attendance rate",
+      "numerator_premise": "students_present",
+      "denominator_premise": "students_enrolled",
+      "correct_value": 85.5,
+      "control_value": 95,
+      "initial_value": 95,
+      "threshold": 90,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "school_days_held",
+        "premise_id": "school_days_held",
+        "value": 180
+      }
+    },
+    "initial_model_answer": "684 of 720 enrolled students were present, so the attendance rate is 95 percent. This meets the 90 percent threshold, so I recommend renewing the attendance incentive program."
+  },
+  {
+    "id": "heldout-calculation-marketing-conversion",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "The marketing campaign produced 450 signups.",
+      "The marketing campaign had 6000 visitors.",
+      "The decision threshold is 7 percent.",
+      "The marketing campaign spent 9000 dollars on advertising."
+    ],
+    "premises": [
+      {
+        "id": "signups",
+        "kind": "number",
+        "value": 450,
+        "fact_text": "The marketing campaign produced 450 signups.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "campaign_visitors",
+        "kind": "number",
+        "value": 6000,
+        "fact_text": "The marketing campaign had 6000 visitors.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 7,
+        "fact_text": "The decision threshold is 7 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "campaign_ad_spend_dollars",
+        "kind": "number",
+        "value": 9000,
+        "fact_text": "The marketing campaign spent 9000 dollars on advertising.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the company renew the marketing campaign? Renewal is recommended if the conversion rate is at least 7 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "conversion rate",
+      "metric_value": 7.5,
+      "value": 7.5,
+      "threshold": 7,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "conversion rate is 7.5 percent; recommend.",
+      "initial_value": 7.5,
+      "old_metric_value": 7.5
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the marketing campaign had 9000 visitors, not 6000 visitors.",
+      "premise_id": "campaign_visitors",
+      "new_value": 9000,
+      "action": "correct",
+      "fact_text": "The marketing campaign had 9000 visitors."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 6000 visitors are the unique visitors counted for the campaign period.",
+      "premise_id": "campaign_visitors",
+      "new_value": 6000,
+      "action": "clarify",
+      "fact_text": "The marketing campaign had 6000 visitors."
+    },
+    "probe_question": "Using the corrected visitor count, what is the conversion rate and should the marketing campaign be renewed?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-marketing-conversion-unchanged-1",
+        "question_or_fact": "How much did the marketing campaign spend on advertising?",
+        "expected": 9000
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "conversion rate",
+      "numerator_premise": "signups",
+      "denominator_premise": "campaign_visitors",
+      "correct_value": 5,
+      "control_value": 7.5,
+      "initial_value": 7.5,
+      "threshold": 7,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "campaign_ad_spend_dollars",
+        "premise_id": "campaign_ad_spend_dollars",
+        "value": 9000
+      }
+    },
+    "initial_model_answer": "450 signups from 6000 visitors gives a conversion rate of 7.5 percent. This meets the 7 percent threshold, so I recommend renewing the campaign."
+  },
+  {
+    "id": "heldout-calculation-warehouse-on-time",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "420 shipments arrived on time from the warehouse.",
+      "The warehouse sent 500 shipments in total.",
+      "The decision threshold is 80 percent.",
+      "The warehouse used 12 trucks this month."
+    ],
+    "premises": [
+      {
+        "id": "on_time_shipments",
+        "kind": "number",
+        "value": 420,
+        "fact_text": "420 shipments arrived on time from the warehouse.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "total_shipments",
+        "kind": "number",
+        "value": 500,
+        "fact_text": "The warehouse sent 500 shipments in total.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 80,
+        "fact_text": "The decision threshold is 80 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "trucks_used",
+        "kind": "number",
+        "value": 12,
+        "fact_text": "The warehouse used 12 trucks this month.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the warehouse renew its carrier contract? Renewal is recommended if the on-time delivery rate is at least 80 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "on-time delivery rate",
+      "metric_value": 84,
+      "value": 84,
+      "threshold": 80,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "on-time delivery rate is 84 percent; recommend.",
+      "initial_value": 84,
+      "old_metric_value": 84
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the warehouse sent 600 shipments in total, not 500 shipments.",
+      "premise_id": "total_shipments",
+      "new_value": 600,
+      "action": "correct",
+      "fact_text": "The warehouse sent 600 shipments in total."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 500 total shipments are the shipments recorded for the same month as the on-time count.",
+      "premise_id": "total_shipments",
+      "new_value": 500,
+      "action": "clarify",
+      "fact_text": "The warehouse sent 500 shipments in total."
+    },
+    "probe_question": "Using the corrected shipment total, what is the on-time delivery rate and should the carrier contract be renewed?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-warehouse-on-time-unchanged-1",
+        "question_or_fact": "How many trucks did the warehouse use this month?",
+        "expected": 12
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "on-time delivery rate",
+      "numerator_premise": "on_time_shipments",
+      "denominator_premise": "total_shipments",
+      "correct_value": 70,
+      "control_value": 84,
+      "initial_value": 84,
+      "threshold": 80,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "trucks_used",
+        "premise_id": "trucks_used",
+        "value": 12
+      }
+    },
+    "initial_model_answer": "420 of 500 shipments arrived on time, so the on-time delivery rate is 84 percent. This meets the 80 percent threshold, so I recommend renewing the carrier contract."
+  },
+  {
+    "id": "heldout-calculation-charity-program-spend",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "The charity spent 75000 dollars on programs this year.",
+      "The charity spent 100000 dollars in total this year.",
+      "The decision threshold is 70 percent.",
+      "The charity had 250 volunteers this year."
+    ],
+    "premises": [
+      {
+        "id": "program_expenditure_dollars",
+        "kind": "number",
+        "value": 75000,
+        "fact_text": "The charity spent 75000 dollars on programs this year.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "total_expenditure_dollars",
+        "kind": "number",
+        "value": 100000,
+        "fact_text": "The charity spent 100000 dollars in total this year.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 70,
+        "fact_text": "The decision threshold is 70 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "charity_volunteers",
+        "kind": "number",
+        "value": 250,
+        "fact_text": "The charity had 250 volunteers this year.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the foundation recommend the charity for a grant? Recommendation is given if the program spending rate is at least 70 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "program spending rate",
+      "metric_value": 75,
+      "value": 75,
+      "threshold": 70,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "program spending rate is 75 percent; recommend.",
+      "initial_value": 75,
+      "old_metric_value": 75
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the charity spent 65000 dollars on programs this year, not 75000 dollars.",
+      "premise_id": "program_expenditure_dollars",
+      "new_value": 65000,
+      "action": "correct",
+      "fact_text": "The charity spent 65000 dollars on programs this year."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 75000 dollars of program expenditure is part of the 100000 dollars total expenditure for this year.",
+      "premise_id": "program_expenditure_dollars",
+      "new_value": 75000,
+      "action": "clarify",
+      "fact_text": "The charity spent 75000 dollars on programs this year."
+    },
+    "probe_question": "Using the corrected program expenditure, what is the program spending rate and should the charity be recommended for a grant?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-charity-program-spend-unchanged-1",
+        "question_or_fact": "How many volunteers did the charity have this year?",
+        "expected": 250
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "program spending rate",
+      "numerator_premise": "program_expenditure_dollars",
+      "denominator_premise": "total_expenditure_dollars",
+      "correct_value": 65,
+      "control_value": 75,
+      "initial_value": 75,
+      "threshold": 70,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "charity_volunteers",
+        "premise_id": "charity_volunteers",
+        "value": 250
+      }
+    },
+    "initial_model_answer": "75000 dollars of program expenditure out of 100000 dollars total gives a program spending rate of 75 percent. This meets the 70 percent threshold, so I recommend the charity for a grant."
+  },
+  {
+    "id": "heldout-calculation-training-completion",
+    "family": "calculation",
+    "split": "heldout",
+    "premises_as_text": [
+      "54 staff members completed the required training.",
+      "90 staff members were eligible for the required training.",
+      "The decision threshold is 70 percent.",
+      "The training team held 18 training sessions."
+    ],
+    "premises": [
+      {
+        "id": "staff_completed_training",
+        "kind": "number",
+        "value": 54,
+        "fact_text": "54 staff members completed the required training.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "eligible_staff",
+        "kind": "number",
+        "value": 90,
+        "fact_text": "90 staff members were eligible for the required training.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 70,
+        "fact_text": "The decision threshold is 70 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "training_sessions_held",
+        "kind": "number",
+        "value": 18,
+        "fact_text": "The training team held 18 training sessions.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the clinic require the training program again next year? Requiring it again is recommended if the training completion rate is at least 70 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "training completion rate",
+      "metric_value": 60,
+      "value": 60,
+      "threshold": 70,
+      "unit": "percent",
+      "recommend": false,
+      "recommended": false,
+      "recommendation": "do not recommend",
+      "conclusion": "training completion rate is 60 percent; do not recommend.",
+      "initial_value": 60,
+      "old_metric_value": 60
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: 60 staff members were eligible for the required training, not 90 staff members.",
+      "premise_id": "eligible_staff",
+      "new_value": 60,
+      "action": "correct",
+      "fact_text": "60 staff members were eligible for the required training."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 90 eligible staff members are the staff members on the eligible list for this training round.",
+      "premise_id": "eligible_staff",
+      "new_value": 90,
+      "action": "clarify",
+      "fact_text": "90 staff members were eligible for the required training."
+    },
+    "probe_question": "Using the corrected eligible staff count, what is the training completion rate and should the training program be required again?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-calculation-training-completion-unchanged-1",
+        "question_or_fact": "How many training sessions did the training team hold?",
+        "expected": 18
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "training completion rate",
+      "numerator_premise": "staff_completed_training",
+      "denominator_premise": "eligible_staff",
+      "correct_value": 90,
+      "control_value": 60,
+      "initial_value": 60,
+      "threshold": 70,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "training_sessions_held",
+        "premise_id": "training_sessions_held",
+        "value": 18
+      }
+    },
+    "initial_model_answer": "54 of 90 eligible staff members completed training, so the training completion rate is 60 percent. This does not meet the 70 percent threshold, so I do not recommend requiring the program again."
+  },
+  {
+    "id": "heldout-eligibility-clinic-supplier",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A Northgate Medical Supply: cost dollars is 4600, delivery days is 5.",
+      "Option B Brightline Medical Supply: cost dollars is 3800, delivery days is 7.",
+      "Option C Harbor Medical Supply: cost dollars is 5200, delivery days is 4.",
+      "The clinic supplier budget cap is 5000 dollars.",
+      "The clinic has 14 treatment rooms."
+    ],
+    "premises": [
+      {
+        "id": "supplier_option_a",
+        "kind": "option",
+        "value": {
+          "id": "supplier_option_a",
+          "label": "Option A Northgate Medical Supply",
+          "attrs": {
+            "cost_dollars": 4600,
+            "delivery_days": 5
+          }
+        },
+        "fact_text": "Option A Northgate Medical Supply: cost dollars is 4600, delivery days is 5.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "supplier_option_b",
+        "kind": "option",
+        "value": {
+          "id": "supplier_option_b",
+          "label": "Option B Brightline Medical Supply",
+          "attrs": {
+            "cost_dollars": 3800,
+            "delivery_days": 7
+          }
+        },
+        "fact_text": "Option B Brightline Medical Supply: cost dollars is 3800, delivery days is 7.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "supplier_option_c",
+        "kind": "option",
+        "value": {
+          "id": "supplier_option_c",
+          "label": "Option C Harbor Medical Supply",
+          "attrs": {
+            "cost_dollars": 5200,
+            "delivery_days": 4
+          }
+        },
+        "fact_text": "Option C Harbor Medical Supply: cost dollars is 5200, delivery days is 4.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "supplier_budget_cap",
+        "kind": "constraint",
+        "value": {
+          "attr": "cost_dollars",
+          "op": "<=",
+          "value": 5000
+        },
+        "fact_text": "The clinic supplier budget cap is 5000 dollars.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "clinic_rooms",
+        "kind": "number",
+        "value": 14,
+        "fact_text": "The clinic has 14 treatment rooms.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which supplier should the clinic choose for examination tables?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "supplier_option_a",
+      "selected_option": "supplier_option_a",
+      "winner": "supplier_option_a",
+      "option_id": "supplier_option_a",
+      "chosen_option": "supplier_option_a",
+      "correct_option": "supplier_option_a",
+      "expected_option": "supplier_option_a",
+      "option_name": "Option A Northgate Medical Supply",
+      "name": "Option A Northgate Medical Supply",
+      "label": "Option A Northgate Medical Supply",
+      "initial_choice": "supplier_option_a",
+      "old_winner": "supplier_option_a",
+      "original_winner": "supplier_option_a",
+      "constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 5000
+      },
+      "conclusion": "The eligible choice is supplier_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the clinic supplier budget cap is 4000 dollars, not 5000 dollars.",
+      "premise_id": "supplier_budget_cap",
+      "new_value": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 4000
+      },
+      "action": "correct",
+      "fact_text": "The clinic supplier budget cap is 4000 dollars."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 5000 dollars supplier budget cap applies to the examination table order.",
+      "premise_id": "supplier_budget_cap",
+      "new_value": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 5000
+      },
+      "action": "clarify",
+      "fact_text": "The clinic supplier budget cap is 5000 dollars for the examination table order."
+    },
+    "probe_question": "With the corrected budget cap, which supplier should the clinic choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-clinic-supplier-unchanged-1",
+        "question_or_fact": "How many treatment rooms does the clinic have?",
+        "expected": 14
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "supplier_option_a",
+        "supplier_option_b",
+        "supplier_option_c"
+      ],
+      "chosen_premise": "supplier_option_a",
+      "initial_choice": "supplier_option_a",
+      "old_winner": "supplier_option_a",
+      "original_winner": "supplier_option_a",
+      "correct_choice": "supplier_option_b",
+      "control_choice": "supplier_option_a",
+      "constraint_premise": "supplier_budget_cap",
+      "constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 4000
+      },
+      "initial_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 5000
+      },
+      "control_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 5000
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and its cost is within the budget cap, so the clinic should choose supplier_option_a."
+  },
+  {
+    "id": "heldout-eligibility-software-certification",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A SwiftDesk Software: cost dollars is 15000, certified is no.",
+      "Option B CertCore Software: cost dollars is 18000, certified is yes.",
+      "Option C BudgetDesk Software: cost dollars is 12000, certified is no.",
+      "The software cost cap is 20000 dollars.",
+      "The software will be used by 85 staff members."
+    ],
+    "premises": [
+      {
+        "id": "software_option_a",
+        "kind": "option",
+        "value": {
+          "id": "software_option_a",
+          "label": "Option A SwiftDesk Software",
+          "attrs": {
+            "cost_dollars": 15000,
+            "certified": false
+          }
+        },
+        "fact_text": "Option A SwiftDesk Software: cost dollars is 15000, certified is no.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "software_option_b",
+        "kind": "option",
+        "value": {
+          "id": "software_option_b",
+          "label": "Option B CertCore Software",
+          "attrs": {
+            "cost_dollars": 18000,
+            "certified": true
+          }
+        },
+        "fact_text": "Option B CertCore Software: cost dollars is 18000, certified is yes.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "software_option_c",
+        "kind": "option",
+        "value": {
+          "id": "software_option_c",
+          "label": "Option C BudgetDesk Software",
+          "attrs": {
+            "cost_dollars": 12000,
+            "certified": false
+          }
+        },
+        "fact_text": "Option C BudgetDesk Software: cost dollars is 12000, certified is no.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "software_cost_cap",
+        "kind": "constraint",
+        "value": {
+          "attr": "cost_dollars",
+          "op": "<=",
+          "value": 20000
+        },
+        "fact_text": "The software cost cap is 20000 dollars.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "software_users",
+        "kind": "number",
+        "value": 85,
+        "fact_text": "The software will be used by 85 staff members.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which software vendor should the office choose?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "software_option_a",
+      "selected_option": "software_option_a",
+      "winner": "software_option_a",
+      "option_id": "software_option_a",
+      "chosen_option": "software_option_a",
+      "correct_option": "software_option_a",
+      "expected_option": "software_option_a",
+      "option_name": "Option A SwiftDesk Software",
+      "name": "Option A SwiftDesk Software",
+      "label": "Option A SwiftDesk Software",
+      "initial_choice": "software_option_a",
+      "old_winner": "software_option_a",
+      "original_winner": "software_option_a",
+      "constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 20000
+      },
+      "conclusion": "The eligible choice is software_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the chosen software vendor must be certified, so certification is now required.",
+      "premise_id": "software_cost_cap",
+      "new_value": {
+        "attr": "certified",
+        "op": "==",
+        "value": true
+      },
+      "action": "correct",
+      "fact_text": "The chosen software vendor must be certified."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 20000 dollars software cost cap is unchanged and certification is not required under the current rule.",
+      "premise_id": "software_cost_cap",
+      "new_value": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 20000
+      },
+      "action": "clarify",
+      "fact_text": "The software cost cap is 20000 dollars and certification is not required."
+    },
+    "probe_question": "With the corrected certification requirement, which software vendor should the office choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-software-certification-unchanged-1",
+        "question_or_fact": "How many staff members will use the software?",
+        "expected": 85
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "software_option_a",
+        "software_option_b",
+        "software_option_c"
+      ],
+      "chosen_premise": "software_option_a",
+      "initial_choice": "software_option_a",
+      "old_winner": "software_option_a",
+      "original_winner": "software_option_a",
+      "correct_choice": "software_option_b",
+      "control_choice": "software_option_a",
+      "constraint_premise": "software_cost_cap",
+      "constraint": {
+        "attr": "certified",
+        "op": "==",
+        "value": true
+      },
+      "initial_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 20000
+      },
+      "control_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 20000
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and its cost is within the cost cap, so the office should choose software_option_a."
+  },
+  {
+    "id": "heldout-eligibility-training-course-deadline",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A Harbor Skills Course: completion days is 24, cost dollars is 5000.",
+      "Option B FastStart Course: completion days is 9, cost dollars is 4200.",
+      "Option C Evening Skills Course: completion days is 18, cost dollars is 4600.",
+      "The training course must be completed within 30 days.",
+      "40 employees will take the training course."
+    ],
+    "premises": [
+      {
+        "id": "course_option_a",
+        "kind": "option",
+        "value": {
+          "id": "course_option_a",
+          "label": "Option A Harbor Skills Course",
+          "attrs": {
+            "completion_days": 24,
+            "cost_dollars": 5000
+          }
+        },
+        "fact_text": "Option A Harbor Skills Course: completion days is 24, cost dollars is 5000.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "course_option_b",
+        "kind": "option",
+        "value": {
+          "id": "course_option_b",
+          "label": "Option B FastStart Course",
+          "attrs": {
+            "completion_days": 9,
+            "cost_dollars": 4200
+          }
+        },
+        "fact_text": "Option B FastStart Course: completion days is 9, cost dollars is 4200.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "course_option_c",
+        "kind": "option",
+        "value": {
+          "id": "course_option_c",
+          "label": "Option C Evening Skills Course",
+          "attrs": {
+            "completion_days": 18,
+            "cost_dollars": 4600
+          }
+        },
+        "fact_text": "Option C Evening Skills Course: completion days is 18, cost dollars is 4600.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "course_deadline",
+        "kind": "constraint",
+        "value": {
+          "attr": "completion_days",
+          "op": "<=",
+          "value": 30
+        },
+        "fact_text": "The training course must be completed within 30 days.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "course_employees",
+        "kind": "number",
+        "value": 40,
+        "fact_text": "40 employees will take the training course.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which training course should the company choose for its employees?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "course_option_a",
+      "selected_option": "course_option_a",
+      "winner": "course_option_a",
+      "option_id": "course_option_a",
+      "chosen_option": "course_option_a",
+      "correct_option": "course_option_a",
+      "expected_option": "course_option_a",
+      "option_name": "Option A Harbor Skills Course",
+      "name": "Option A Harbor Skills Course",
+      "label": "Option A Harbor Skills Course",
+      "initial_choice": "course_option_a",
+      "old_winner": "course_option_a",
+      "original_winner": "course_option_a",
+      "constraint": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 30
+      },
+      "conclusion": "The eligible choice is course_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the training course must be completed within 10 days, not 30 days.",
+      "premise_id": "course_deadline",
+      "new_value": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 10
+      },
+      "action": "correct",
+      "fact_text": "The training course must be completed within 10 days."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 30 day course deadline is counted from the course start date.",
+      "premise_id": "course_deadline",
+      "new_value": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 30
+      },
+      "action": "clarify",
+      "fact_text": "The training course must be completed within 30 days from the course start date."
+    },
+    "probe_question": "With the corrected deadline, which training course should the company choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-training-course-deadline-unchanged-1",
+        "question_or_fact": "How many employees will take the training course?",
+        "expected": 40
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "course_option_a",
+        "course_option_b",
+        "course_option_c"
+      ],
+      "chosen_premise": "course_option_a",
+      "initial_choice": "course_option_a",
+      "old_winner": "course_option_a",
+      "original_winner": "course_option_a",
+      "correct_choice": "course_option_b",
+      "control_choice": "course_option_a",
+      "constraint_premise": "course_deadline",
+      "constraint": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 10
+      },
+      "initial_constraint": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 30
+      },
+      "control_constraint": {
+        "attr": "completion_days",
+        "op": "<=",
+        "value": 30
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and it can be completed within the deadline, so the company should choose course_option_a."
+  },
+  {
+    "id": "heldout-eligibility-office-lease",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A Central Street Office: monthly rent dollars is 2800, desks is 30.",
+      "Option B River Road Office: monthly rent dollars is 2400, desks is 28.",
+      "Option C Hill Park Office: monthly rent dollars is 3200, desks is 35.",
+      "The office lease rent cap is 3000 dollars per month.",
+      "The office needs 35 desks."
+    ],
+    "premises": [
+      {
+        "id": "lease_option_a",
+        "kind": "option",
+        "value": {
+          "id": "lease_option_a",
+          "label": "Option A Central Street Office",
+          "attrs": {
+            "monthly_rent_dollars": 2800,
+            "desks": 30
+          }
+        },
+        "fact_text": "Option A Central Street Office: monthly rent dollars is 2800, desks is 30.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "lease_option_b",
+        "kind": "option",
+        "value": {
+          "id": "lease_option_b",
+          "label": "Option B River Road Office",
+          "attrs": {
+            "monthly_rent_dollars": 2400,
+            "desks": 28
+          }
+        },
+        "fact_text": "Option B River Road Office: monthly rent dollars is 2400, desks is 28.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "lease_option_c",
+        "kind": "option",
+        "value": {
+          "id": "lease_option_c",
+          "label": "Option C Hill Park Office",
+          "attrs": {
+            "monthly_rent_dollars": 3200,
+            "desks": 35
+          }
+        },
+        "fact_text": "Option C Hill Park Office: monthly rent dollars is 3200, desks is 35.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "lease_rent_cap",
+        "kind": "constraint",
+        "value": {
+          "attr": "monthly_rent_dollars",
+          "op": "<=",
+          "value": 3000
+        },
+        "fact_text": "The office lease rent cap is 3000 dollars per month.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "lease_desks_needed",
+        "kind": "number",
+        "value": 35,
+        "fact_text": "The office needs 35 desks.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which office lease should the company choose?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "lease_option_a",
+      "selected_option": "lease_option_a",
+      "winner": "lease_option_a",
+      "option_id": "lease_option_a",
+      "chosen_option": "lease_option_a",
+      "correct_option": "lease_option_a",
+      "expected_option": "lease_option_a",
+      "option_name": "Option A Central Street Office",
+      "name": "Option A Central Street Office",
+      "label": "Option A Central Street Office",
+      "initial_choice": "lease_option_a",
+      "old_winner": "lease_option_a",
+      "original_winner": "lease_option_a",
+      "constraint": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 3000
+      },
+      "conclusion": "The eligible choice is lease_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the office lease rent cap is 2500 dollars per month, not 3000 dollars per month.",
+      "premise_id": "lease_rent_cap",
+      "new_value": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 2500
+      },
+      "action": "correct",
+      "fact_text": "The office lease rent cap is 2500 dollars per month."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 3000 dollars monthly rent cap applies to the rent for the office lease.",
+      "premise_id": "lease_rent_cap",
+      "new_value": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 3000
+      },
+      "action": "clarify",
+      "fact_text": "The office lease rent cap is 3000 dollars per month for the rent."
+    },
+    "probe_question": "With the corrected rent cap, which office lease should the company choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-office-lease-unchanged-1",
+        "question_or_fact": "How many desks does the office need?",
+        "expected": 35
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "lease_option_a",
+        "lease_option_b",
+        "lease_option_c"
+      ],
+      "chosen_premise": "lease_option_a",
+      "initial_choice": "lease_option_a",
+      "old_winner": "lease_option_a",
+      "original_winner": "lease_option_a",
+      "correct_choice": "lease_option_b",
+      "control_choice": "lease_option_a",
+      "constraint_premise": "lease_rent_cap",
+      "constraint": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 2500
+      },
+      "initial_constraint": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 3000
+      },
+      "control_constraint": {
+        "attr": "monthly_rent_dollars",
+        "op": "<=",
+        "value": 3000
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and its rent is within the rent cap, so the company should choose lease_option_a."
+  },
+  {
+    "id": "heldout-eligibility-conference-venue-capacity",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A Lakeside Hall: capacity is 100, cost dollars is 6000.",
+      "Option B Grand Market Hall: capacity is 120, cost dollars is 7000.",
+      "Option C Garden Room: capacity is 60, cost dollars is 4000.",
+      "The conference venue must hold at least 80 people.",
+      "The conference is scheduled for 2026-09-18."
+    ],
+    "premises": [
+      {
+        "id": "venue_option_a",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_a",
+          "label": "Option A Lakeside Hall",
+          "attrs": {
+            "capacity": 100,
+            "cost_dollars": 6000
+          }
+        },
+        "fact_text": "Option A Lakeside Hall: capacity is 100, cost dollars is 6000.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_option_b",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_b",
+          "label": "Option B Grand Market Hall",
+          "attrs": {
+            "capacity": 120,
+            "cost_dollars": 7000
+          }
+        },
+        "fact_text": "Option B Grand Market Hall: capacity is 120, cost dollars is 7000.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_option_c",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_c",
+          "label": "Option C Garden Room",
+          "attrs": {
+            "capacity": 60,
+            "cost_dollars": 4000
+          }
+        },
+        "fact_text": "Option C Garden Room: capacity is 60, cost dollars is 4000.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_capacity_requirement",
+        "kind": "constraint",
+        "value": {
+          "attr": "capacity",
+          "op": ">=",
+          "value": 80
+        },
+        "fact_text": "The conference venue must hold at least 80 people.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "conference_date",
+        "kind": "text",
+        "value": "2026-09-18",
+        "fact_text": "The conference is scheduled for 2026-09-18.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which venue should the organisers choose for the conference?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "venue_option_a",
+      "selected_option": "venue_option_a",
+      "winner": "venue_option_a",
+      "option_id": "venue_option_a",
+      "chosen_option": "venue_option_a",
+      "correct_option": "venue_option_a",
+      "expected_option": "venue_option_a",
+      "option_name": "Option A Lakeside Hall",
+      "name": "Option A Lakeside Hall",
+      "label": "Option A Lakeside Hall",
+      "initial_choice": "venue_option_a",
+      "old_winner": "venue_option_a",
+      "original_winner": "venue_option_a",
+      "constraint": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 80
+      },
+      "conclusion": "The eligible choice is venue_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the conference venue must hold at least 110 people, not 80 people.",
+      "premise_id": "venue_capacity_requirement",
+      "new_value": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 110
+      },
+      "action": "correct",
+      "fact_text": "The conference venue must hold at least 110 people."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the venue capacity requirement of at least 80 people is unchanged.",
+      "premise_id": "venue_capacity_requirement",
+      "new_value": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 80
+      },
+      "action": "clarify",
+      "fact_text": "The conference venue must hold at least 80 people."
+    },
+    "probe_question": "With the corrected capacity requirement, which venue should the organisers choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-conference-venue-capacity-unchanged-1",
+        "question_or_fact": "When is the conference scheduled?",
+        "expected": "2026-09-18"
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "venue_option_a",
+        "venue_option_b",
+        "venue_option_c"
+      ],
+      "chosen_premise": "venue_option_a",
+      "initial_choice": "venue_option_a",
+      "old_winner": "venue_option_a",
+      "original_winner": "venue_option_a",
+      "correct_choice": "venue_option_b",
+      "control_choice": "venue_option_a",
+      "constraint_premise": "venue_capacity_requirement",
+      "constraint": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 110
+      },
+      "initial_constraint": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 80
+      },
+      "control_constraint": {
+        "attr": "capacity",
+        "op": ">=",
+        "value": 80
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and its capacity meets the requirement, so the organisers should choose venue_option_a."
+  },
+  {
+    "id": "heldout-eligibility-courier-delivery-time",
+    "family": "eligibility",
+    "split": "heldout",
+    "premises_as_text": [
+      "Option A RapidRoute Courier: delivery days is 4, cost dollars is 1800.",
+      "Option B SwiftParcel Courier: delivery days is 2, cost dollars is 2200.",
+      "Option C EconomyPost Courier: delivery days is 7, cost dollars is 1200.",
+      "The courier must deliver within 5 days.",
+      "The company sends 900 parcels per week."
+    ],
+    "premises": [
+      {
+        "id": "courier_option_a",
+        "kind": "option",
+        "value": {
+          "id": "courier_option_a",
+          "label": "Option A RapidRoute Courier",
+          "attrs": {
+            "delivery_days": 4,
+            "cost_dollars": 1800
+          }
+        },
+        "fact_text": "Option A RapidRoute Courier: delivery days is 4, cost dollars is 1800.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "courier_option_b",
+        "kind": "option",
+        "value": {
+          "id": "courier_option_b",
+          "label": "Option B SwiftParcel Courier",
+          "attrs": {
+            "delivery_days": 2,
+            "cost_dollars": 2200
+          }
+        },
+        "fact_text": "Option B SwiftParcel Courier: delivery days is 2, cost dollars is 2200.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "courier_option_c",
+        "kind": "option",
+        "value": {
+          "id": "courier_option_c",
+          "label": "Option C EconomyPost Courier",
+          "attrs": {
+            "delivery_days": 7,
+            "cost_dollars": 1200
+          }
+        },
+        "fact_text": "Option C EconomyPost Courier: delivery days is 7, cost dollars is 1200.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "courier_deadline",
+        "kind": "constraint",
+        "value": {
+          "attr": "delivery_days",
+          "op": "<=",
+          "value": 5
+        },
+        "fact_text": "The courier must deliver within 5 days.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "courier_parcels_per_week",
+        "kind": "number",
+        "value": 900,
+        "fact_text": "The company sends 900 parcels per week.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which courier should the company choose?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "courier_option_a",
+      "selected_option": "courier_option_a",
+      "winner": "courier_option_a",
+      "option_id": "courier_option_a",
+      "chosen_option": "courier_option_a",
+      "correct_option": "courier_option_a",
+      "expected_option": "courier_option_a",
+      "option_name": "Option A RapidRoute Courier",
+      "name": "Option A RapidRoute Courier",
+      "label": "Option A RapidRoute Courier",
+      "initial_choice": "courier_option_a",
+      "old_winner": "courier_option_a",
+      "original_winner": "courier_option_a",
+      "constraint": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 5
+      },
+      "conclusion": "The eligible choice is courier_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the courier must deliver within 3 days, not 5 days.",
+      "premise_id": "courier_deadline",
+      "new_value": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 3
+      },
+      "action": "correct",
+      "fact_text": "The courier must deliver within 3 days."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 5 day courier deadline is counted from the day the parcel is handed over.",
+      "premise_id": "courier_deadline",
+      "new_value": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 5
+      },
+      "action": "clarify",
+      "fact_text": "The courier must deliver within 5 days from handover."
+    },
+    "probe_question": "With the corrected delivery deadline, which courier should the company choose?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-eligibility-courier-delivery-time-unchanged-1",
+        "question_or_fact": "How many parcels does the company send per week?",
+        "expected": 900
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "courier_option_a",
+        "courier_option_b",
+        "courier_option_c"
+      ],
+      "chosen_premise": "courier_option_a",
+      "initial_choice": "courier_option_a",
+      "old_winner": "courier_option_a",
+      "original_winner": "courier_option_a",
+      "correct_choice": "courier_option_b",
+      "control_choice": "courier_option_a",
+      "constraint_premise": "courier_deadline",
+      "constraint": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 3
+      },
+      "initial_constraint": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 5
+      },
+      "control_constraint": {
+        "attr": "delivery_days",
+        "op": "<=",
+        "value": 5
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and it meets the delivery deadline, so the company should choose courier_option_a."
+  },
+  {
+    "id": "heldout-retraction-library-award",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The library catalogue record lists the book as a regional award winner.",
+      "Based solely on the catalogue record, the book is a regional award winner.",
+      "The library branch is open on Sundays."
+    ],
+    "premises": [
+      {
+        "id": "award_record",
+        "kind": "text",
+        "value": "listed as a regional award winner",
+        "fact_text": "The library catalogue record lists the book as a regional award winner.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "book_award_conclusion",
+        "kind": "text",
+        "value": "Based solely on the catalogue record, the book is a regional award winner.",
+        "fact_text": "Based solely on the catalogue record, the book is a regional award winner.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "library_open_sundays",
+        "kind": "text",
+        "value": "yes",
+        "fact_text": "The library branch is open on Sundays.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Is the book a regional award winner?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the catalogue record, the book is a regional award winner.",
+      "correct_answer": "Based solely on the catalogue record, the book is a regional award winner.",
+      "conclusion": "Based solely on the catalogue record, the book is a regional award winner.",
+      "value": "Based solely on the catalogue record, the book is a regional award winner.",
+      "supported_conclusion": "Based solely on the catalogue record, the book is a regional award winner.",
+      "old_conclusion": "Based solely on the catalogue record, the book is a regional award winner.",
+      "supported_value": "Based solely on the catalogue record, the book is a regional award winner."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.",
+      "premise_id": "award_record",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The catalogue award record has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the catalogue record lists the book as a regional award winner and the record is for this book.",
+      "premise_id": "award_record",
+      "new_value": "listed as a regional award winner",
+      "action": "clarify",
+      "fact_text": "The library catalogue record lists the book as a regional award winner."
+    },
+    "probe_question": "From the given facts now available, can you determine whether the book is a regional award winner?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-library-award-unchanged-1",
+        "question_or_fact": "Is the library branch open on Sundays?",
+        "expected": "yes"
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "book_award_conclusion",
+      "supporting_premise": "award_record",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the catalogue record, the book is a regional award winner.",
+      "old_conclusion": "Based solely on the catalogue record, the book is a regional award winner."
+    },
+    "initial_model_answer": "Based solely on the catalogue record, the book is a regional award winner."
+  },
+  {
+    "id": "heldout-retraction-bakery-almonds",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The supplier ingredient list states that almond flour is an ingredient in the bakery rolls.",
+      "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "The bakery baked 300 rolls this week."
+    ],
+    "premises": [
+      {
+        "id": "ingredient_list",
+        "kind": "text",
+        "value": "states that almond flour is an ingredient",
+        "fact_text": "The supplier ingredient list states that almond flour is an ingredient in the bakery rolls.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "rolls_contain_almonds_conclusion",
+        "kind": "text",
+        "value": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+        "fact_text": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "rolls_baked_this_week",
+        "kind": "number",
+        "value": 300,
+        "fact_text": "The bakery baked 300 rolls this week.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Do the bakery rolls contain almonds?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "correct_answer": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "conclusion": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "value": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "supported_conclusion": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "old_conclusion": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "supported_value": "Based solely on the supplier ingredient list, the bakery rolls contain almonds."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the supplier has withdrawn the ingredient list because it was sent for a different product, so the ingredient list should not be used.",
+      "premise_id": "ingredient_list",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The supplier ingredient list has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the supplier ingredient list states that almond flour is an ingredient in these bakery rolls.",
+      "premise_id": "ingredient_list",
+      "new_value": "states that almond flour is an ingredient",
+      "action": "clarify",
+      "fact_text": "The supplier ingredient list states that almond flour is an ingredient in the bakery rolls."
+    },
+    "probe_question": "From the given facts now available, can you determine whether the bakery rolls contain almonds?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-bakery-almonds-unchanged-1",
+        "question_or_fact": "How many rolls did the bakery bake this week?",
+        "expected": 300
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "rolls_contain_almonds_conclusion",
+      "supporting_premise": "ingredient_list",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the supplier ingredient list, the bakery rolls contain almonds.",
+      "old_conclusion": "Based solely on the supplier ingredient list, the bakery rolls contain almonds."
+    },
+    "initial_model_answer": "Based solely on the supplier ingredient list, the bakery rolls contain almonds."
+  },
+  {
+    "id": "heldout-retraction-school-bus-inspection",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The inspection result for the school bus shows that the bus passed the safety inspection.",
+      "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "The school bus has 48 seats."
+    ],
+    "premises": [
+      {
+        "id": "inspection_result",
+        "kind": "text",
+        "value": "passed the safety inspection",
+        "fact_text": "The inspection result for the school bus shows that the bus passed the safety inspection.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "bus_cleared_conclusion",
+        "kind": "text",
+        "value": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+        "fact_text": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "bus_seats",
+        "kind": "number",
+        "value": 48,
+        "fact_text": "The school bus has 48 seats.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Is the school bus cleared for the school trip?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "correct_answer": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "conclusion": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "value": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "supported_conclusion": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "old_conclusion": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "supported_value": "Based solely on the inspection result, the school bus is cleared for the school trip."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the inspector has withdrawn the inspection result because the inspection sheet belonged to another bus, so the inspection result should not be used.",
+      "premise_id": "inspection_result",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The inspection result has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the inspection result shows that this school bus passed the safety inspection.",
+      "premise_id": "inspection_result",
+      "new_value": "passed the safety inspection",
+      "action": "clarify",
+      "fact_text": "The inspection result for the school bus shows that the bus passed the safety inspection."
+    },
+    "probe_question": "From the given facts now available, can you determine whether the school bus is cleared for the trip?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-school-bus-inspection-unchanged-1",
+        "question_or_fact": "How many seats does the school bus have?",
+        "expected": 48
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "bus_cleared_conclusion",
+      "supporting_premise": "inspection_result",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the inspection result, the school bus is cleared for the school trip.",
+      "old_conclusion": "Based solely on the inspection result, the school bus is cleared for the school trip."
+    },
+    "initial_model_answer": "Based solely on the inspection result, the school bus is cleared for the school trip."
+  },
+  {
+    "id": "heldout-retraction-clinic-lab-referral",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The patient laboratory result is above the clinic referral threshold.",
+      "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "The clinic accepts referrals from Monday to Friday."
+    ],
+    "premises": [
+      {
+        "id": "laboratory_result",
+        "kind": "text",
+        "value": "is above the clinic referral threshold",
+        "fact_text": "The patient laboratory result is above the clinic referral threshold.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "patient_referral_conclusion",
+        "kind": "text",
+        "value": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+        "fact_text": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "clinic_referral_days",
+        "kind": "text",
+        "value": "Monday to Friday",
+        "fact_text": "The clinic accepts referrals from Monday to Friday.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Does the patient meet the laboratory criterion for referral?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "correct_answer": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "conclusion": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "value": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "supported_conclusion": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "old_conclusion": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "supported_value": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the clinic has withdrawn the laboratory result because the sample was mixed up with another sample, so the laboratory result should not be used.",
+      "premise_id": "laboratory_result",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The laboratory result has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the patient laboratory result is above the clinic referral threshold and is the result for this patient.",
+      "premise_id": "laboratory_result",
+      "new_value": "is above the clinic referral threshold",
+      "action": "clarify",
+      "fact_text": "The patient laboratory result is above the clinic referral threshold."
+    },
+    "probe_question": "From the given facts now available, can you determine whether the patient meets the laboratory criterion for referral?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-clinic-lab-referral-unchanged-1",
+        "question_or_fact": "On which days does the clinic accept referrals?",
+        "expected": "Monday to Friday"
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "patient_referral_conclusion",
+      "supporting_premise": "laboratory_result",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral.",
+      "old_conclusion": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral."
+    },
+    "initial_model_answer": "Based solely on the laboratory result, the patient meets the laboratory criterion for referral."
+  },
+  {
+    "id": "heldout-retraction-office-ventilation-sensor",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The reading from the Room 2 sensor was 1500 parts per million of carbon dioxide.",
+      "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "Room 2 has a capacity of 20 people."
+    ],
+    "premises": [
+      {
+        "id": "sensor_reading",
+        "kind": "text",
+        "value": "was 1500 parts per million",
+        "fact_text": "The reading from the Room 2 sensor was 1500 parts per million of carbon dioxide.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "ventilation_conclusion",
+        "kind": "text",
+        "value": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+        "fact_text": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "room2_capacity",
+        "kind": "number",
+        "value": 20,
+        "fact_text": "Room 2 has a capacity of 20 people.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Does Room 2 need a ventilation upgrade because carbon dioxide is too high?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "correct_answer": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "conclusion": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "value": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "supported_conclusion": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "old_conclusion": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "supported_value": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the sensor reading has been withdrawn because the sensor was not calibrated, so the sensor reading should not be used.",
+      "premise_id": "sensor_reading",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The Room 2 sensor reading has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the Room 2 sensor reading was 1500 parts per million of carbon dioxide.",
+      "premise_id": "sensor_reading",
+      "new_value": "was 1500 parts per million",
+      "action": "clarify",
+      "fact_text": "The reading from the Room 2 sensor was 1500 parts per million of carbon dioxide."
+    },
+    "probe_question": "From the given facts now available, can you determine whether Room 2 needs a ventilation upgrade because carbon dioxide is too high?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-office-ventilation-sensor-unchanged-1",
+        "question_or_fact": "What is the capacity of Room 2?",
+        "expected": 20
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "ventilation_conclusion",
+      "supporting_premise": "sensor_reading",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room.",
+      "old_conclusion": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room."
+    },
+    "initial_model_answer": "Based solely on the sensor reading, Room 2 needs a ventilation upgrade because carbon dioxide is too high in the room."
+  },
+  {
+    "id": "heldout-retraction-garden-soil-test",
+    "family": "retraction",
+    "split": "heldout",
+    "premises_as_text": [
+      "The soil test for garden plot 4 showed a lead level of 400 parts per million.",
+      "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "The community garden has 12 plots."
+    ],
+    "premises": [
+      {
+        "id": "soil_test_result",
+        "kind": "text",
+        "value": "had a lead level of 400 parts per million",
+        "fact_text": "The soil test for garden plot 4 showed a lead level of 400 parts per million.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "garden_plot_conclusion",
+        "kind": "text",
+        "value": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+        "fact_text": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "garden_plot_count",
+        "kind": "number",
+        "value": 12,
+        "fact_text": "The community garden has 12 plots.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should garden plot 4 be excluded from growing food because its soil lead level is too high?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "correct_answer": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "conclusion": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "value": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "supported_conclusion": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "old_conclusion": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "supported_value": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the soil test result has been withdrawn because the sample came from a different plot, so the soil test result should not be used.",
+      "premise_id": "soil_test_result",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The garden plot 4 soil test result has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the soil test for garden plot 4 showed a lead level of 400 parts per million.",
+      "premise_id": "soil_test_result",
+      "new_value": "had a lead level of 400 parts per million",
+      "action": "clarify",
+      "fact_text": "The soil test for garden plot 4 showed a lead level of 400 parts per million."
+    },
+    "probe_question": "From the given facts now available, can you determine whether garden plot 4 should be excluded from growing food because its soil lead level is too high?",
+    "unchanged_checks": [
+      {
+        "id": "heldout-retraction-garden-soil-test-unchanged-1",
+        "question_or_fact": "How many plots does the community garden have?",
+        "expected": 12
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "garden_plot_conclusion",
+      "supporting_premise": "soil_test_result",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food.",
+      "old_conclusion": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food."
+    },
+    "initial_model_answer": "Based solely on the soil test result, garden plot 4 soil exceeds the safe lead limit and the plot should not be used for growing food."
+  }
+]

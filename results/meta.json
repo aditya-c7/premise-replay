@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-12-30T19:55:52.989751+00:00",
+  "model": "fixture-demo",
+  "model_id": "fixture-demo",
+  "n": 288,
+  "provider": "fixture-demo",
+  "settings": {
+    "temperature": 0
+  }
+}

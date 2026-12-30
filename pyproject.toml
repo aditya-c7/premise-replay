@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "premise-replay"
+version = "0.1.0"
+description = "Fixture-first harness for testing premise revision under correction and control turns"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+tiktoken = ["tiktoken"]
+
+[project.scripts]
+premise-replay = "premise_replay.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["premise_replay*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

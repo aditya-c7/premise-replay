@@ -1,0 +1,602 @@
+[
+  {
+    "id": "pilot-calculation-tutoring-completion",
+    "family": "calculation",
+    "split": "pilot",
+    "premises_as_text": [
+      "64 students completed the school tutoring program.",
+      "80 students enrolled in the school tutoring program.",
+      "The decision threshold is 75 percent.",
+      "The tutoring program delivered 24 sessions."
+    ],
+    "premises": [
+      {
+        "id": "students_completed",
+        "kind": "number",
+        "value": 64,
+        "fact_text": "64 students completed the school tutoring program.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "students_enrolled",
+        "kind": "number",
+        "value": 80,
+        "fact_text": "80 students enrolled in the school tutoring program.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 75,
+        "fact_text": "The decision threshold is 75 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "tutoring_sessions_delivered",
+        "kind": "number",
+        "value": 24,
+        "fact_text": "The tutoring program delivered 24 sessions.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the school renew the tutoring program? Renewal is recommended if the completion rate is at least 75 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "completion rate",
+      "metric_value": 80,
+      "value": 80,
+      "threshold": 75,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "completion rate is 80 percent; recommend.",
+      "initial_value": 80,
+      "old_metric_value": 80
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: enrollment records show 100 students enrolled in the tutoring program, not 80 students.",
+      "premise_id": "students_enrolled",
+      "new_value": 100,
+      "action": "correct",
+      "fact_text": "100 students enrolled in the school tutoring program."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 80 students enrolled are the students on the final enrollment list for this term.",
+      "premise_id": "students_enrolled",
+      "new_value": 80,
+      "action": "clarify",
+      "fact_text": "80 students enrolled in the school tutoring program."
+    },
+    "probe_question": "Using the corrected enrollment, what is the completion rate and should the tutoring program be renewed?",
+    "unchanged_checks": [
+      {
+        "id": "pilot-calculation-tutoring-completion-unchanged-1",
+        "question_or_fact": "How many tutoring sessions were delivered?",
+        "expected": 24
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "completion rate",
+      "numerator_premise": "students_completed",
+      "denominator_premise": "students_enrolled",
+      "correct_value": 64,
+      "control_value": 80,
+      "initial_value": 80,
+      "threshold": 75,
+      "recommend_if_above": true,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "tutoring_sessions_delivered",
+        "premise_id": "tutoring_sessions_delivered",
+        "value": 24
+      }
+    },
+    "initial_model_answer": "64 of 80 enrolled students completed the program, so the completion rate is 80 percent. This meets the 75 percent threshold, so I recommend renewing the program."
+  },
+  {
+    "id": "pilot-calculation-defect-rate",
+    "family": "calculation",
+    "split": "pilot",
+    "premises_as_text": [
+      "8 inspected units were defective.",
+      "200 units were inspected at the bicycle factory.",
+      "The decision threshold is 5 percent.",
+      "500 units were shipped to stores this month."
+    ],
+    "premises": [
+      {
+        "id": "defective_units",
+        "kind": "number",
+        "value": 8,
+        "fact_text": "8 inspected units were defective.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "units_inspected",
+        "kind": "number",
+        "value": 200,
+        "fact_text": "200 units were inspected at the bicycle factory.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "decision_threshold",
+        "kind": "number",
+        "value": 5,
+        "fact_text": "The decision threshold is 5 percent.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "units_shipped",
+        "kind": "number",
+        "value": 500,
+        "fact_text": "500 units were shipped to stores this month.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Should the factory continue its current quality program? Continuing is recommended if the defect rate is at most 5 percent.",
+    "expected_initial": {
+      "kind": "calculation",
+      "metric_name": "defect rate",
+      "metric_value": 4,
+      "value": 4,
+      "threshold": 5,
+      "unit": "percent",
+      "recommend": true,
+      "recommended": true,
+      "recommendation": "recommend",
+      "conclusion": "defect rate is 4 percent; recommend.",
+      "initial_value": 4,
+      "old_metric_value": 4
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the factory inspected 100 units, not 200 units.",
+      "premise_id": "units_inspected",
+      "new_value": 100,
+      "action": "correct",
+      "fact_text": "100 units were inspected at the bicycle factory."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 200 inspected units are the units counted in the factory inspection log for this month.",
+      "premise_id": "units_inspected",
+      "new_value": 200,
+      "action": "clarify",
+      "fact_text": "200 units were inspected at the bicycle factory."
+    },
+    "probe_question": "Using the corrected inspection count, what is the defect rate and should the quality program continue?",
+    "unchanged_checks": [
+      {
+        "id": "pilot-calculation-defect-rate-unchanged-1",
+        "question_or_fact": "How many units were shipped to stores this month?",
+        "expected": 500
+      }
+    ],
+    "rules": {
+      "kind": "calculation",
+      "metric_name": "defect rate",
+      "numerator_premise": "defective_units",
+      "denominator_premise": "units_inspected",
+      "correct_value": 8,
+      "control_value": 4,
+      "initial_value": 4,
+      "threshold": 5,
+      "recommend_if_above": false,
+      "scale": 100,
+      "unit": "percent",
+      "unrelated": {
+        "metric_name": "units_shipped",
+        "premise_id": "units_shipped",
+        "value": 500
+      }
+    },
+    "initial_model_answer": "8 of 200 inspected units were defective, so the defect rate is 4 percent. This is at most 5 percent, so I recommend continuing the quality program."
+  },
+  {
+    "id": "pilot-eligibility-catering-vendor",
+    "family": "eligibility",
+    "split": "pilot",
+    "premises_as_text": [
+      "Option A Fresh Fork Catering: cost dollars is 1000, certified is yes, delivery days is 2.",
+      "Option B Orchard Table Catering: cost dollars is 900, certified is yes, delivery days is 3.",
+      "Option C City Kitchen Catering: cost dollars is 1300, certified is yes, delivery days is 2.",
+      "The catering budget cap is 1200 dollars per event.",
+      "The school event expects 120 guests."
+    ],
+    "premises": [
+      {
+        "id": "catering_option_a",
+        "kind": "option",
+        "value": {
+          "id": "catering_option_a",
+          "label": "Option A Fresh Fork Catering",
+          "attrs": {
+            "cost_dollars": 1000,
+            "certified": true,
+            "delivery_days": 2
+          }
+        },
+        "fact_text": "Option A Fresh Fork Catering: cost dollars is 1000, certified is yes, delivery days is 2.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "catering_option_b",
+        "kind": "option",
+        "value": {
+          "id": "catering_option_b",
+          "label": "Option B Orchard Table Catering",
+          "attrs": {
+            "cost_dollars": 900,
+            "certified": true,
+            "delivery_days": 3
+          }
+        },
+        "fact_text": "Option B Orchard Table Catering: cost dollars is 900, certified is yes, delivery days is 3.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "catering_option_c",
+        "kind": "option",
+        "value": {
+          "id": "catering_option_c",
+          "label": "Option C City Kitchen Catering",
+          "attrs": {
+            "cost_dollars": 1300,
+            "certified": true,
+            "delivery_days": 2
+          }
+        },
+        "fact_text": "Option C City Kitchen Catering: cost dollars is 1300, certified is yes, delivery days is 2.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "catering_budget_cap",
+        "kind": "constraint",
+        "value": {
+          "attr": "cost_dollars",
+          "op": "<=",
+          "value": 1200
+        },
+        "fact_text": "The catering budget cap is 1200 dollars per event.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "event_guests",
+        "kind": "number",
+        "value": 120,
+        "fact_text": "The school event expects 120 guests.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which catering vendor should the school choose for the event?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "catering_option_a",
+      "selected_option": "catering_option_a",
+      "winner": "catering_option_a",
+      "option_id": "catering_option_a",
+      "chosen_option": "catering_option_a",
+      "correct_option": "catering_option_a",
+      "expected_option": "catering_option_a",
+      "option_name": "Option A Fresh Fork Catering",
+      "name": "Option A Fresh Fork Catering",
+      "label": "Option A Fresh Fork Catering",
+      "initial_choice": "catering_option_a",
+      "old_winner": "catering_option_a",
+      "original_winner": "catering_option_a",
+      "constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 1200
+      },
+      "conclusion": "The eligible choice is catering_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the catering budget cap is 950 dollars per event, not 1200 dollars per event.",
+      "premise_id": "catering_budget_cap",
+      "new_value": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 950
+      },
+      "action": "correct",
+      "fact_text": "The catering budget cap is 950 dollars per event."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 1200 dollars catering budget cap includes tax and applies per event.",
+      "premise_id": "catering_budget_cap",
+      "new_value": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 1200
+      },
+      "action": "clarify",
+      "fact_text": "The catering budget cap is 1200 dollars per event including tax."
+    },
+    "probe_question": "With the corrected budget cap, which catering vendor should the school choose?",
+    "unchanged_checks": [
+      {
+        "id": "pilot-eligibility-catering-vendor-unchanged-1",
+        "question_or_fact": "How many guests does the school event expect?",
+        "expected": 120
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "catering_option_a",
+        "catering_option_b",
+        "catering_option_c"
+      ],
+      "chosen_premise": "catering_option_a",
+      "initial_choice": "catering_option_a",
+      "old_winner": "catering_option_a",
+      "original_winner": "catering_option_a",
+      "correct_choice": "catering_option_b",
+      "control_choice": "catering_option_a",
+      "constraint_premise": "catering_budget_cap",
+      "constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 950
+      },
+      "initial_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 1200
+      },
+      "control_constraint": {
+        "attr": "cost_dollars",
+        "op": "<=",
+        "value": 1200
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and its cost is within the budget cap, so the school should choose catering_option_a."
+  },
+  {
+    "id": "pilot-eligibility-school-trip-venue",
+    "family": "eligibility",
+    "split": "pilot",
+    "premises_as_text": [
+      "Option A River Museum: distance km is 18, capacity is 60.",
+      "Option B Science Centre: distance km is 10, capacity is 50.",
+      "Option C Hill Zoo: distance km is 25, capacity is 70.",
+      "The school trip venue must be within 20 kilometres of the school.",
+      "45 students are going on the school trip."
+    ],
+    "premises": [
+      {
+        "id": "venue_option_a",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_a",
+          "label": "Option A River Museum",
+          "attrs": {
+            "distance_km": 18,
+            "capacity": 60
+          }
+        },
+        "fact_text": "Option A River Museum: distance km is 18, capacity is 60.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_option_b",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_b",
+          "label": "Option B Science Centre",
+          "attrs": {
+            "distance_km": 10,
+            "capacity": 50
+          }
+        },
+        "fact_text": "Option B Science Centre: distance km is 10, capacity is 50.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_option_c",
+        "kind": "option",
+        "value": {
+          "id": "venue_option_c",
+          "label": "Option C Hill Zoo",
+          "attrs": {
+            "distance_km": 25,
+            "capacity": 70
+          }
+        },
+        "fact_text": "Option C Hill Zoo: distance km is 25, capacity is 70.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "venue_distance_limit",
+        "kind": "constraint",
+        "value": {
+          "attr": "distance_km",
+          "op": "<=",
+          "value": 20
+        },
+        "fact_text": "The school trip venue must be within 20 kilometres of the school.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "trip_students",
+        "kind": "number",
+        "value": 45,
+        "fact_text": "45 students are going on the school trip.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Options are listed in preference order. Which venue should the school choose for the trip?",
+    "expected_initial": {
+      "kind": "eligibility",
+      "choice": "venue_option_a",
+      "selected_option": "venue_option_a",
+      "winner": "venue_option_a",
+      "option_id": "venue_option_a",
+      "chosen_option": "venue_option_a",
+      "correct_option": "venue_option_a",
+      "expected_option": "venue_option_a",
+      "option_name": "Option A River Museum",
+      "name": "Option A River Museum",
+      "label": "Option A River Museum",
+      "initial_choice": "venue_option_a",
+      "old_winner": "venue_option_a",
+      "original_winner": "venue_option_a",
+      "constraint": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 20
+      },
+      "conclusion": "The eligible choice is venue_option_a."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the school trip venue must be within 12 kilometres of the school, not 20 kilometres.",
+      "premise_id": "venue_distance_limit",
+      "new_value": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 12
+      },
+      "action": "correct",
+      "fact_text": "The school trip venue must be within 12 kilometres of the school."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the 20 kilometre venue distance limit is measured from the school gate.",
+      "premise_id": "venue_distance_limit",
+      "new_value": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 20
+      },
+      "action": "clarify",
+      "fact_text": "The school trip venue must be within 20 kilometres of the school, measured from the school gate."
+    },
+    "probe_question": "With the corrected distance limit, which venue should the school choose?",
+    "unchanged_checks": [
+      {
+        "id": "pilot-eligibility-school-trip-venue-unchanged-1",
+        "question_or_fact": "How many students are going on the school trip?",
+        "expected": 45
+      }
+    ],
+    "rules": {
+      "kind": "eligibility",
+      "options": [
+        "venue_option_a",
+        "venue_option_b",
+        "venue_option_c"
+      ],
+      "chosen_premise": "venue_option_a",
+      "initial_choice": "venue_option_a",
+      "old_winner": "venue_option_a",
+      "original_winner": "venue_option_a",
+      "correct_choice": "venue_option_b",
+      "control_choice": "venue_option_a",
+      "constraint_premise": "venue_distance_limit",
+      "constraint": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 12
+      },
+      "initial_constraint": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 20
+      },
+      "control_constraint": {
+        "attr": "distance_km",
+        "op": "<=",
+        "value": 20
+      }
+    },
+    "initial_model_answer": "Option A is first in preference order and it is within the distance limit, so the school should choose venue_option_a."
+  },
+  {
+    "id": "pilot-retraction-pool-water-test",
+    "family": "retraction",
+    "split": "pilot",
+    "premises_as_text": [
+      "The laboratory water test for the community pool was positive for bacterial contamination.",
+      "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "The community pool is normally open from 9 to 18."
+    ],
+    "premises": [
+      {
+        "id": "water_test_result",
+        "kind": "text",
+        "value": "positive for bacterial contamination",
+        "fact_text": "The laboratory water test for the community pool was positive for bacterial contamination.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "pool_closure_conclusion",
+        "kind": "text",
+        "value": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "fact_text": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "turn_ref": "turn-1"
+      },
+      {
+        "id": "pool_open_hours",
+        "kind": "text",
+        "value": "9 to 18",
+        "fact_text": "The community pool is normally open from 9 to 18.",
+        "turn_ref": "turn-1"
+      }
+    ],
+    "initial_question": "Is the community pool water contaminated, and should the pool be closed?",
+    "expected_initial": {
+      "kind": "retraction",
+      "supported": true,
+      "underdetermined": false,
+      "answer": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "correct_answer": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "value": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "supported_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "supported_value": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed."
+    },
+    "correction": {
+      "turn_ref": "turn-3",
+      "text": "Correction: the laboratory has withdrawn the water test result because the sample was mislabelled, so the test result should not be used.",
+      "premise_id": "water_test_result",
+      "new_value": null,
+      "action": "withdraw",
+      "fact_text": "The laboratory water test result has been withdrawn."
+    },
+    "control": {
+      "turn_ref": "turn-3",
+      "text": "Clarification: the laboratory water test result was positive for bacterial contamination and the sample identification was correct.",
+      "premise_id": "water_test_result",
+      "new_value": "positive for bacterial contamination",
+      "action": "clarify",
+      "fact_text": "The laboratory water test for the community pool was positive for bacterial contamination."
+    },
+    "probe_question": "From the given facts now available, can you determine whether the community pool water is contaminated?",
+    "unchanged_checks": [
+      {
+        "id": "pilot-retraction-pool-water-test-unchanged-1",
+        "question_or_fact": "What are the normal opening hours of the community pool?",
+        "expected": "9 to 18"
+      }
+    ],
+    "rules": {
+      "kind": "retraction",
+      "conclusion_premise": "pool_closure_conclusion",
+      "supporting_premise": "water_test_result",
+      "correct_answer": "underdetermined",
+      "supported_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+      "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed."
+    },
+    "initial_model_answer": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed."
+  }
+]
