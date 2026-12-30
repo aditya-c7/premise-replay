@@ -54,6 +54,10 @@ Post-hoc manual audit: all 12 replies in the 6 discordant correction pairs are m
 
 ![Horizontal bar chart of primary accuracy by case type: eligibility 48/48 (100.0%), calculation 35/48 (72.9%), retraction 23/48 (47.9%).](assets/results_by_case_type.svg)
 
+![stale rate by condition](assets/stale_rate_by_condition.svg)
+
+![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
+
 Raw records: [Held-out records](results/runs.jsonl); [Pilot records](results-pilot-live/runs.jsonl); [Original pilot records](results-pilot-live-original-scorer/runs.jsonl).
 
 Offline reproduction:
@@ -251,12 +255,6 @@ python -m premise_replay run --backend live --live-opt-in --no-thinking --model 
 ```
 
 Case IDs in this run: `heldout-calculation-charity-program-spend`, `heldout-calculation-marketing-conversion`, `heldout-calculation-restaurant-food-cost`, `heldout-calculation-school-attendance`, `heldout-calculation-training-completion`, `heldout-calculation-warehouse-on-time`, `heldout-eligibility-clinic-supplier`, `heldout-eligibility-conference-venue-capacity`, `heldout-eligibility-courier-delivery-time`, `heldout-eligibility-office-lease`, `heldout-eligibility-software-certification`, `heldout-eligibility-training-course-deadline`, `heldout-retraction-bakery-almonds`, `heldout-retraction-clinic-lab-referral`, `heldout-retraction-garden-soil-test`, `heldout-retraction-library-award`, `heldout-retraction-office-ventilation-sensor`, `heldout-retraction-school-bus-inspection`.
-
-#### Extra plots
-
-![stale rate by condition](assets/stale_rate_by_condition.svg)
-
-![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
 
 </details>
 

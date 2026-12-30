@@ -308,6 +308,11 @@ def render_results_section(
         alt_text = "Horizontal bar chart of primary accuracy by case type: " + ", ".join(family_parts) + "."
         lines.append(f"![{alt_text}]({family_plot_relpath})")
         lines.append("")
+    if extra_plot_relpaths:
+        for relpath in extra_plot_relpaths:
+            label = Path(relpath).stem.replace("_", " ")
+            lines.append(f"![{label}]({relpath})")
+            lines.append("")
     if raw_links:
         lines.append("Raw records: " + "; ".join(raw_links) + ".")
         lines.append("")
@@ -476,13 +481,6 @@ def render_results_section(
     if case_ids:
         lines.append("Case IDs in this run: " + ", ".join(f"`{case_id}`" for case_id in case_ids) + ".")
         lines.append("")
-    if extra_plot_relpaths:
-        lines.append("#### Extra plots")
-        lines.append("")
-        for relpath in extra_plot_relpaths:
-            label = Path(relpath).stem.replace("_", " ")
-            lines.append(f"![{label}]({relpath})")
-            lines.append("")
     lines.append("</details>")
     lines.append("")
     return "\n".join(lines).strip() + "\n"
