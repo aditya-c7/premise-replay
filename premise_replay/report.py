@@ -313,6 +313,30 @@ def render_results_section(
             label = Path(relpath).stem.replace("_", " ")
             lines.append(f"![{label}]({relpath})")
             lines.append("")
+            if "stale" in relpath:
+                stale_parts: list[str] = []
+                for condition in REPLAY_CONDITION_ORDER:
+                    bucket = summary["by_condition"].get(condition)
+                    if bucket:
+                        stale_parts.append(f"{condition} {bucket.get('stale_count', 0)}/{bucket.get('n_eligible', 0)}")
+                lines.append(
+                    f"**What this shows:** a stale reply keeps the pre-correction value or conclusion and misses the corrected one. "
+                    f"Stale counts by condition: {', '.join(stale_parts)} (scorable replies)."
+                )
+                lines.append("")
+            elif "immediate" in relpath or "primary_rate" in relpath:
+                timing_parts: list[str] = []
+                for condition in REPLAY_CONDITION_ORDER:
+                    entry = summary["immediate_vs_delayed"].get(condition)
+                    if entry:
+                        timing_parts.append(
+                            f"{condition} {_fmt_bucket_primary(entry.get('immediate') or {})} to {_fmt_bucket_primary(entry.get('delayed') or {})}"
+                        )
+                lines.append(
+                    f"**What this shows:** the same probe asked immediately after the correction, then again after one unrelated exchange. "
+                    f"Primary correct (immediate to delayed): {', '.join(timing_parts)}."
+                )
+                lines.append("")
     if raw_links:
         lines.append("Raw records: " + "; ".join(raw_links) + ".")
         lines.append("")

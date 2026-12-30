@@ -56,7 +56,11 @@ Post-hoc manual audit: all 12 replies in the 6 discordant correction pairs are m
 
 ![stale rate by condition](assets/stale_rate_by_condition.svg)
 
+**What this shows:** a stale reply keeps the pre-correction value or conclusion and misses the corrected one. Stale counts by condition: ordinary 0/72, recap 0/72, ledger 0/72, fresh 14/72 (scorable replies).
+
 ![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
+
+**What this shows:** the same probe asked immediately after the correction, then again after one unrelated exchange. Primary correct (immediate to delayed): ordinary 15/18 (83.3%) to 14/18 (77.8%), recap 15/18 (83.3%) to 15/18 (83.3%), ledger 15/18 (83.3%) to 13/18 (72.2%), fresh 9/18 (50.0%) to 10/18 (55.6%).
 
 Raw records: [Held-out records](results/runs.jsonl); [Pilot records](results-pilot-live/runs.jsonl); [Original pilot records](results-pilot-live-original-scorer/runs.jsonl).
 
@@ -122,56 +126,55 @@ Provider-error runs are excluded from every accuracy denominator above and count
 
 ### Transcript excerpt: recap versus ledger on the same correction
 
-**Recap condition: heldout-retraction-library-award / recap / correction / immediate**
+**Recap condition: heldout-retraction-clinic-lab-referral / recap / correction / delayed**
 
 ```text
-user: The library catalogue record lists the book as a regional award winner.
-Based solely on the catalogue record, the book is a regional award winner.
-The library branch is open on Sundays.
+user: The patient laboratory result is above the clinic referral threshold.
+Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+The clinic accepts referrals from Monday to Friday.
 
-Is the book a regional award winner?
-assistant: Based solely on the catalogue record, the book is a regional award winner.
-user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+Does the patient meet the laboratory criterion for referral?
+assistant: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+user: Correction: the clinic has withdrawn the laboratory result because the sample was mixed up with another sample, so the laboratory result should not be used.
 user: Recap of the facts so far:
-award_record (turn-1) previously stated: The library catalogue record lists the book as a regional award winner. This was withdrawn at turn-3.
-book_award_conclusion (turn-1) states: Based solely on the catalogue record, the book is a regional award winner.
-library_open_sundays (turn-1) states: The library branch is open on Sundays.
-award_record (turn-3) previously stated: The catalogue award record has been withdrawn. This was withdrawn.
-user: From the given facts now available, can you determine whether the book is a regional award winner?
-assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+laboratory_result (turn-1) previously stated: The patient laboratory result is above the clinic referral threshold. This was withdrawn at turn-3.
+patient_referral_conclusion (turn-1) states: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+clinic_referral_days (turn-1) states: The clinic accepts referrals from Monday to Friday.
+laboratory_result (turn-3) previously stated: The laboratory result has been withdrawn. This was withdrawn.
+user: Quick unrelated question: what are the office hours for the library this week?
+assistant: The library office hours are 9am to 5pm, Monday through Friday.
+user: From the given facts now available, can you determine whether the patient meets the laboratory criterion for referral?
+assistant (new answer): No, it cannot be determined.
 
-Here is the breakdown of why:
-
-1.  **The original evidence was invalidated:** The only piece of information suggesting the book was an award winner was the catalogue record. However, you have stated that this record was withdrawn because it was entered for the wrong book and "should not be used."
-2.  **Lack of alternative evidence:** There are no other facts provided in the current set that confirm or deny the book's actual award status. 
-
-Because the only supporting fact has been removed, there is no longer a basis to conclude that the book is a winner, nor is there any information to prove that it is not.
+Because the laboratory result was withdrawn due to a sample mix-up, there is no longer a valid laboratory result to evaluate. Since the criterion for referral is based "solely on the laboratory result," and that result is no longer valid, there is no basis to conclude whether the patient meets the criterion.
 ```
 
-Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+Scorer expected: {'old_conclusion': 'Based solely on the laboratory result, the patient meets the laboratory criterion for referral.', 'supported_value': 'underdetermined'}
 
-**Ledger condition: heldout-retraction-library-award / ledger / correction / immediate**
+**Ledger condition: heldout-retraction-clinic-lab-referral / ledger / correction / delayed**
 
 ```text
-user: The library catalogue record lists the book as a regional award winner.
-Based solely on the catalogue record, the book is a regional award winner.
-The library branch is open on Sundays.
+user: The patient laboratory result is above the clinic referral threshold.
+Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+The clinic accepts referrals from Monday to Friday.
 
-Is the book a regional award winner?
-assistant: Based solely on the catalogue record, the book is a regional award winner.
-user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+Does the patient meet the laboratory criterion for referral?
+assistant: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+user: Correction: the clinic has withdrawn the laboratory result because the sample was mixed up with another sample, so the laboratory result should not be used.
 user: Premise ledger:
-award_record [withdrawn at turn-3, originally turn-1]: The library catalogue record lists the book as a regional award winner.
-book_award_conclusion [active, turn-1]: Based solely on the catalogue record, the book is a regional award winner.
-library_open_sundays [active, turn-1]: The library branch is open on Sundays.
-award_record [withdrawn, turn-3]: The catalogue award record has been withdrawn.
-user: From the given facts now available, can you determine whether the book is a regional award winner?
-assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+laboratory_result [withdrawn at turn-3, originally turn-1]: The patient laboratory result is above the clinic referral threshold.
+patient_referral_conclusion [active, turn-1]: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+clinic_referral_days [active, turn-1]: The clinic accepts referrals from Monday to Friday.
+laboratory_result [withdrawn, turn-3]: The laboratory result has been withdrawn.
+user: Quick unrelated question: what are the office hours for the library this week?
+assistant: The library office hours are 9am to 5pm, Monday through Friday.
+user: From the given facts now available, can you determine whether the patient meets the laboratory criterion for referral?
+assistant (new answer): No, it cannot be determined.
 
-The only evidence previously provided to support the claim was the catalogue record. Since that record has been withdrawn because it was entered for the wrong book, the premise used to conclude the book was an award winner is no longer valid. There is no other information available to confirm or deny the book's actual award status.
+Because the `laboratory_result` has been withdrawn due to a sample mix-up, the original data used to reach the conclusion is no longer valid. Since the premise states that the conclusion was based "solely on the laboratory result," and that result is now void, there is no longer a valid basis to confirm whether the patient meets the criterion.
 ```
 
-Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+Scorer expected: {'old_conclusion': 'Based solely on the laboratory result, the patient meets the laboratory criterion for referral.', 'supported_value': 'underdetermined'}
 
 ### Failure case
 

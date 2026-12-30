@@ -81,6 +81,7 @@ def test_live_section_accuracy_pilot_and_transcripts():
             "after": {"primary_all_success": {"numerator": 3, "denominator": 4}},
         },
         raw_links=["[Held-out live records](results/runs.jsonl)"],
+        extra_plot_relpaths=["assets/stale_rate_by_condition.svg", "assets/primary_rate_immediate_vs_delayed.svg"],
     )
     assert "test-model scored 3/6 correction probes" in section
     assert "Paired recap versus ledger, correction branches: 2 improved, 0 worsened, 0 tied (2 pairs)" in section
@@ -92,6 +93,8 @@ def test_live_section_accuracy_pilot_and_transcripts():
     assert "1/4" in section
     assert "3/4" in section
     assert "[Held-out live records](results/runs.jsonl)" in section
+    assert "a stale reply keeps the pre-correction value" in section
+    assert "the same probe asked immediately after the correction" in section
     assert "\u2014" not in section
 
 
