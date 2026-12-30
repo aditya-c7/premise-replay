@@ -413,7 +413,6 @@ def _call_backend(
             kwargs = {key: value for key, value in kwargs.items() if key in params}
             if "transcript" not in kwargs and params:
                 return str(method(transcript))
-    # A TypeError raised inside the backend must propagate, not trigger a second call.
     result = method(**kwargs)
     return "" if result is None else str(result)
 

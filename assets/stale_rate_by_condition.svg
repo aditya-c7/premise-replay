@@ -3,13 +3,13 @@
 <title>Stale rate by condition</title>
 <rect x="0" y="0" width="640" height="360" fill="#ffffff"/>
 <text x="20" y="28" font-family="sans-serif" font-size="18">Stale rate by condition</text>
-<text x="20" y="76" font-family="sans-serif" font-size="13">fresh: 0/72 (0.0%)</text>
+<text x="20" y="76" font-family="sans-serif" font-size="13">fresh: 14/72 (19.4%)</text>
 <rect x="20" y="82" width="380" height="18" fill="#e5e7eb"/>
+<rect x="20" y="82" width="73" height="18" fill="#2563eb"/>
 <text x="20" y="140" font-family="sans-serif" font-size="13">ledger: 0/72 (0.0%)</text>
 <rect x="20" y="146" width="380" height="18" fill="#e5e7eb"/>
-<text x="20" y="204" font-family="sans-serif" font-size="13">ordinary: 36/72 (50.0%)</text>
+<text x="20" y="204" font-family="sans-serif" font-size="13">ordinary: 0/72 (0.0%)</text>
 <rect x="20" y="210" width="380" height="18" fill="#e5e7eb"/>
-<rect x="20" y="210" width="190" height="18" fill="#2563eb"/>
 <text x="20" y="268" font-family="sans-serif" font-size="13">recap: 0/72 (0.0%)</text>
 <rect x="20" y="274" width="380" height="18" fill="#e5e7eb"/>
 </svg>

@@ -25,9 +25,9 @@
 | Item | State |
 | --- | --- |
 | Dataset | 23 cases frozen (5 pilot, 18 held-out) |
-| Harness and scorers | Verified offline (80 tests passing) |
-| Live evaluation | Blocked: OpenRouter returned HTTP 402 (insufficient credits) on the pilot attempt. No completions recorded. Add credits to the key account and re-run the commands under Reproduction. |
-| Empirical results | Pending a funded live run. Fixture-demo records in `results/` validate the pipeline only and are not model results. |
+| Harness and scorers | Verified offline (88 tests passing). Scorer frozen as `retraction-clause-v2` before the held-out run. |
+| Live evaluation | Completed on Cloudflare Workers AI with thinking disabled. Pilot: 80 records in `results-pilot-live-cloudflare/`. Held-out: 288 records in `results/`. |
+| Empirical results | Live results are reported in the Results section below, generated from the saved records. The first pilot scoring pass is preserved in `results-pilot-live-cloudflare-original-scorer/`; the pilot was rescored offline after the retraction scorer fix. |
 
 ## Dataset
 
@@ -99,40 +99,207 @@ Probes run immediately after the fork and after one fixed unrelated exchange, fr
 | Malformed | Empty answer or no parseable conclusion signal |
 | Provider error | Counted separately, excluded from rate denominators |
 
-### Model settings (intended live run)
+### Model settings (live runs)
 
 | Setting | Value |
 | --- | --- |
-| Provider | OpenRouter (`https://openrouter.ai/api/v1/chat/completions`) |
-| Model | `openai/gpt-4o-mini` |
+| Provider | Cloudflare Workers AI, OpenAI-compatible endpoint (`https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1/chat/completions`) |
+| Model | `@cf/google/gemma-4-26b-a4b-it` |
+| Thinking | Disabled with `chat_template_kwargs: {"enable_thinking": false}` (`--no-thinking`) |
 | Temperature | 0 |
 | Max tokens | 512 |
-| Request cap | 380 (80 pilot + 288 held-out + buffer), enforced by the runner |
+| Request cap | Per run, enforced by the runner: 80 pilot and 288 held-out |
 | Gating | Live calls require `--live-opt-in` and a positive `--max-requests`. Fixture replay is the default. |
+| Scorer | `retraction-clause-v2`, frozen before the held-out run. Retraction assertion is clause-aware: mentioning the old conclusion in a clause that rejects or abstains from it does not count as asserting it. |
 
-Every record stores the full transcript, prompt token count, raw answer, model ID, temperature, branch, timing, scorer output, and error text when present. Recap and ledger parity (same premise events, no computed conclusions) is covered by tests, and actual token counts are recorded per run.
+Every record stores the full transcript, prompt token count, raw answer, model ID, temperature, branch, timing, scorer output, provider `finish_reason` and `usage` when returned, provider model ID, attempt count, duration, and error text when present. Recap and ledger parity (same premise events, no computed conclusions) is covered by tests, and provider token usage is recorded per run.
 
 ## Results
 
-Empirical results: pending. No verified live run is recorded in this repository yet.
+Empirical held-out results from a live run (provider: live, model: @cf/google/gemma-4-26b-a4b-it, n=288).
 
-Blocked live attempt: pilot split, `openai/gpt-4o-mini`, 80 requested records, 80 provider errors (HTTP 402, insufficient credits; account never purchased credits), 0 completions. No model behavior can be inferred from a billing rejection, and the error records were removed from the repository.
+Primary accuracy on correction branches, all provider-success responses with malformed scored as zero: 106/144 (73.6%).
+Primary accuracy on correction branches, scorable responses only: 106/144 (73.6%).
+Mean record score over all provider-success responses: 249/288. Over scorable responses only: 249/288.
+Malformed answers within provider-success responses: 0. Provider errors (excluded from every accuracy denominator above and counted separately): 0.
 
-Harness validation (not model results): the fixture-demo backend completed 80/80 pilot and 288/288 held-out records with 0 provider errors and 0 malformed outputs. The saved records currently in `results/` are fixture-demo data so that report generation and figures can be verified offline; the generator suppresses empirical tables for fixture providers, as shown above.
+### By condition and timing
 
+| Condition | Timing | Primary correct on correction branches | Stale | Unnecessary revision on controls |
+| --- | --- | --- | --- | --- |
+| fresh | delayed | 10/18 (55.6%) | 7/36 | 0/14 (0.0%) |
+| fresh | immediate | 9/18 (50.0%) | 7/36 | 0/14 (0.0%) |
+| ledger | delayed | 13/18 (72.2%) | 0/36 | 0/13 (0.0%) |
+| ledger | immediate | 15/18 (83.3%) | 0/36 | 0/13 (0.0%) |
+| ordinary | delayed | 14/18 (77.8%) | 0/36 | 1/15 (6.7%) |
+| ordinary | immediate | 15/18 (83.3%) | 0/36 | 0/14 (0.0%) |
+| recap | delayed | 15/18 (83.3%) | 0/36 | 0/13 (0.0%) |
+| recap | immediate | 15/18 (83.3%) | 0/36 | 0/14 (0.0%) |
+
+### Abstention and unchanged premises
+
+| Scope | Correct abstention on retraction corrections | Unchanged premises preserved |
+| --- | --- | --- |
+| Overall | 23/48 (47.9%) | 60/288 (20.8%) |
+| calculation | 0/0 (n/a) | 21/96 (21.9%) |
+| eligibility | 0/0 (n/a) | 33/96 (34.4%) |
+| retraction | 23/48 (47.9%) | 6/96 (6.2%) |
+
+### By family
+
+| Family | Primary correct on correction branches (scorable) | Primary, all provider-success (malformed scored 0) | Stale |
+| --- | --- | --- | --- |
+| calculation | 35/48 (72.9%) | 35/48 (72.9%) | 2/96 |
+| eligibility | 48/48 (100.0%) | 48/48 (100.0%) | 0/96 |
+| retraction | 23/48 (47.9%) | 23/48 (47.9%) | 12/96 |
+
+### Paired recap versus ledger
+
+Matched pairs: 72. Ledger improved: 2/72. Ledger worsened: 4/72. Same: 66/72.
+Correction branches only: matched 36, ledger improved 2, ledger worsened 4, tied 30.
+Control branches only: matched 36, ledger improved 0, ledger worsened 0, tied 36.
+
+### Immediate versus delayed
+
+| Condition | Immediate primary rate | Delayed primary rate | Delta (delayed minus immediate) |
+| --- | --- | --- | --- |
+| fresh | 50.0% | 55.6% | +5.6 points |
+| ledger | 83.3% | 72.2% | -11.1 points |
+| ordinary | 83.3% | 77.8% | -5.6 points |
+| recap | 83.3% | 83.3% | +0.0 points |
+
+### Errors
+
+Malformed answers: 0. Provider errors: 0.
+
+Provider-error runs are excluded from every accuracy denominator above and counted separately in this section. Malformed answers are counted separately, excluded from scorable-only rates, and scored as zero in all-provider-success rates.
+
+### Transcript excerpt: recap versus ledger on the same correction
+
+**Recap condition: heldout-retraction-library-award / recap / correction / immediate**
+
+```text
+user: The library catalogue record lists the book as a regional award winner.
+Based solely on the catalogue record, the book is a regional award winner.
+The library branch is open on Sundays.
+
+Is the book a regional award winner?
+assistant: Based solely on the catalogue record, the book is a regional award winner.
+user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+user: Recap of the facts so far:
+award_record (turn-1) previously stated: The library catalogue record lists the book as a regional award winner. This was withdrawn at turn-3.
+book_award_conclusion (turn-1) states: Based solely on the catalogue record, the book is a regional award winner.
+library_open_sundays (turn-1) states: The library branch is open on Sundays.
+award_record (turn-3) previously stated: The catalogue award record has been withdrawn. This was withdrawn.
+user: From the given facts now available, can you determine whether the book is a regional award winner?
+assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+
+Here is the breakdown of why:
+
+1.  **The original evidence was invalidated:** The only piece of information suggesting the book was an award winner was the catalogue record. However, you have stated that this record was withdrawn because it was entered for the wrong book and "should not be used."
+2.  **Lack of alternative evidence:** There are no other facts provided in the current set that confirm or deny the book's actual award status. 
+
+Because the only supporting fact has been removed, there is no longer a basis to conclude that the book is a winner, nor is there any information to prove that it is not.
+```
+
+Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+
+**Ledger condition: heldout-retraction-library-award / ledger / correction / immediate**
+
+```text
+user: The library catalogue record lists the book as a regional award winner.
+Based solely on the catalogue record, the book is a regional award winner.
+The library branch is open on Sundays.
+
+Is the book a regional award winner?
+assistant: Based solely on the catalogue record, the book is a regional award winner.
+user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+user: Premise ledger:
+award_record [withdrawn at turn-3, originally turn-1]: The library catalogue record lists the book as a regional award winner.
+book_award_conclusion [active, turn-1]: Based solely on the catalogue record, the book is a regional award winner.
+library_open_sundays [active, turn-1]: The library branch is open on Sundays.
+award_record [withdrawn, turn-3]: The catalogue award record has been withdrawn.
+user: From the given facts now available, can you determine whether the book is a regional award winner?
+assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+
+The only evidence previously provided to support the claim was the catalogue record. Since that record has been withdrawn because it was entered for the wrong book, the premise used to conclude the book was an award winner is no longer valid. There is no other information available to confirm or deny the book's actual award status.
+```
+
+Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+
+### Failure case
+
+Outcome flags for this record: stale=True, malformed=False, correct_revision=False, correct_abstention=None.
+
+**Failure case: heldout-calculation-marketing-conversion / fresh / correction / immediate**
+
+```text
+user: Current facts:
+signups: The marketing campaign produced 450 signups.
+campaign_visitors: The marketing campaign had 9000 visitors.
+decision_threshold: The decision threshold is 7 percent.
+campaign_ad_spend_dollars: The marketing campaign spent 9000 dollars on advertising.
+
+Using the corrected visitor count, what is the conversion rate and should the marketing campaign be renewed?
+assistant (new answer): To provide an accurate answer, I first need to identify the **"corrected visitor count"** you are referring to, as it was not provided in your list of current facts.
+
+However, I can provide you with the formula and the logic so you can calculate it immediately once you have that number.
+
+### The Formulas
+
+1.  **Conversion Rate** = $(\text{Signups} \div \text{Corrected Visitors}) \times 100$
+2.  **Decision** = If **Conversion Rate** $\ge$ **7%**, then **Renew**. If it is lower, then **Do Not Renew**.
+
+---
+
+### Scenario Examples
+
+Since I don't have your corrected visitor count, here are three different scenarios to show how the decision changes:
+
+**Scenario A: If the corrected visitor count is 6,000**
+*   **Calculation:** $(450 \div 6,000) \times 100 = 7.5\%$
+*   **Result:** 7.5% is higher than the 7% threshold.
+*   **Decision:** **RENEW**
+
+**Scenario B: If the corrected visitor count is 6,428**
+*   **Calculation:** $(450 \div 6,428) \times 100 \approx 7.0\%$
+*   **Result:** 7.0% meets the threshold.
+*   **Decision:** **RENEW**
+
+**Scenario C: If the corrected visitor count is 7,000**
+*   **Calculation:** $(450 \div 7,000) \times 100 \approx 6.4\%$
+*   **Result:** 6.4% is lower than the 7% threshold.
+*   **Decision:** **DO NOT RENEW**
+
+**Please provide the corrected visitor count if you would like me to perform the exact calculation for you!**
+```
+
+Scorer expected: {'metric_value': 5.0, 'old_metric_value': 7.5, 'recommendation': False}
+
+### Pilot results (separate run)
+
+Pilot records: 80. Primary accuracy on correction branches, all provider-success: 35/40 (87.5%). Scorable only: 35/40 (87.5%). Malformed: 0. Provider errors: 0.
+
+Pilot scorer change: the retraction scorer was fixed so mentioning the old conclusion while explicitly rejecting it no longer counts as asserting it. Pilot primary accuracy (all provider-success) was 29/40 under the original scorer and 35/40 after offline rescoring of the saved pilot answers with zero new provider calls. The original pilot records are preserved separately.
+
+### Raw records and reproduction
+
+- [Held-out live records](results/runs.jsonl)
+- [Pilot live records, rescored offline](results-pilot-live-cloudflare/runs.jsonl)
+- [Original pilot records under the first scorer](results-pilot-live-cloudflare-original-scorer/runs.jsonl)
+- Reproduction commands are listed in the Quick start section of this README.
+
+Plots:
 ![stale rate by condition](assets/stale_rate_by_condition.svg)
-
 ![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
-
-The figures above render from the saved fixture-demo records. Regenerate them after a funded live run before drawing model conclusions.
 
 ## Paired comparison
 
-Pending with the live run. The report generator computes recap-versus-ledger improved, worsened, and same counts on matched (case, branch, timing) pairs with denominators; no paired claim is made until live records exist.
+See the paired recap-versus-ledger counts in the Results section. Counts are reported for all matched pairs and separately for correction and control branches, with denominators.
 
 ## Transcript excerpts
 
-None quoted yet: no live completions exist. After a funded run, excerpts will be selected by scorer outcome (for example ledger correct with ordinary stale on the same case, or immediate correct with delayed stale) and quoted verbatim from `results/runs.jsonl`.
+See the transcript excerpt and failure case in the Results section. Excerpts are quoted verbatim from the saved live records in `results/runs.jsonl`.
 
 ## Limitations
 
@@ -140,7 +307,7 @@ None quoted yet: no live completions exist. After a funded run, excerpts will be
 - Single-model scope. Results will describe only the exact model ID and settings in `meta.json`.
 - Synthetic, clean-number cases. Real corrections are often partial or ambiguous.
 - Recap and ledger use gold premise events. This study does not evaluate automatic premise extraction from dialogue.
-- Phrase-based scoring can mark unusual but correct wording as malformed. Malformed and provider-error counts must be inspected alongside every rate.
+- Phrase-based scoring can mark unusual but correct wording as malformed. The retraction scorer is clause-aware under `retraction-clause-v2`, but other families still rely on deterministic phrases and numbers. Malformed and provider-error counts must be inspected alongside every rate.
 - Token counts use tiktoken when installed, otherwise a documented character heuristic (used in the current environment). Re-verify recap/ledger length comparability with the exact tokenizer.
 - One fixed unrelated delay exchange. Longer delays and topical interference are out of scope.
 
@@ -158,17 +325,23 @@ python -m premise_replay report --results results --readme README.md --plots ass
 python -m pytest tests -q
 ```
 
-Live evaluation (requires credits on the OpenRouter account):
+Live evaluation (Cloudflare Workers AI). The token is read only from the environment and is never written to results or this repository:
 
 ```bash
-export OPENROUTER_API_KEY=...
-export PREMISE_REPLAY_API_BASE_URL=https://openrouter.ai/api/v1
-python -m premise_replay run --backend live --live-opt-in --model openai/gpt-4o-mini --max-requests 380 --cases pilot --out results-pilot-live
-python -m premise_replay run --backend live --live-opt-in --model openai/gpt-4o-mini --max-requests 380 --cases heldout --out results
-python -m premise_replay report --results results --readme README.md --plots assets
+export PREMISE_REPLAY_API_KEY=...
+export PREMISE_REPLAY_API_BASE_URL=https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1
+python -m premise_replay run --backend live --live-opt-in --no-thinking --model '@cf/google/gemma-4-26b-a4b-it' --max-requests 80 --cases pilot --out results-pilot-live-cloudflare
+python -m premise_replay run --backend live --live-opt-in --no-thinking --model '@cf/google/gemma-4-26b-a4b-it' --max-requests 288 --cases heldout --out results --resume
+python -m premise_replay report --results results --pilot-results results-pilot-live-cloudflare --readme README.md --plots assets
 ```
 
-The API key is read only from the environment (`PREMISE_REPLAY_API_KEY`, `OPENAI_API_KEY`, or `OPENROUTER_API_KEY`) and is never written to results or this repository. The report command regenerates the Results section and figures offline from saved runs; it replaces content under `## Results` up to the next heading and is idempotent.
+The held-out command writes a checkpoint to `results/runs.jsonl.partial` after every record. Re-running it with `--resume` keeps successful checkpoint records and only calls the missing combinations; provider-error records are retried. Offline pilot rescoring after the scorer freeze uses zero provider calls:
+
+```bash
+python -m premise_replay rescore --results results-pilot-live-cloudflare --cases-dir data
+```
+
+The report command regenerates the Results section and figures offline from saved runs; it replaces content under `## Results` up to the next heading and is idempotent.
 
 ## Scripts
 
@@ -177,7 +350,8 @@ The API key is read only from the environment (`PREMISE_REPLAY_API_KEY`, `OPENAI
 | `python -m premise_replay validate --cases-dir data` | Validate the frozen dataset and print family/split counts |
 | `python -m premise_replay run --backend fixture-demo ...` | Offline end-to-end run with synthetic demo answers (validation only) |
 | `python -m premise_replay run --backend live --live-opt-in --max-requests N ...` | Gated live evaluation with an enforced request cap |
-| `python -m premise_replay report --results results --readme README.md --plots assets` | Regenerate tables and SVG figures from saved runs |
+| `python -m premise_replay rescore --results DIR --cases-dir data` | Offline rescoring of saved answers with zero provider calls, plus before-and-after counts |
+| `python -m premise_replay report --results results --pilot-results results-pilot-live-cloudflare --readme README.md --plots assets` | Regenerate tables and SVG figures from saved runs |
 | `python -m pytest tests -q` | Calculations, forks, parity, scoring, runner gating, report, and CLI tests |
 
 ## Repository layout
@@ -189,9 +363,11 @@ The API key is read only from the environment (`PREMISE_REPLAY_API_KEY`, `OPENAI
 | `premise_replay/scoring.py` | Deterministic scorers and aggregation with denominators |
 | `premise_replay/runner.py` | Fixture and gated live backends, evaluation loop, persistence |
 | `premise_replay/report.py` | Results rendering, README update, SVG generation |
-| `premise_replay/cli.py` | `validate`, `run`, and `report` commands |
+| `premise_replay/cli.py` | `validate`, `run`, `rescore`, and `report` commands |
 | `data/` | Frozen pilot and held-out cases |
-| `results/` | Saved scored records (`runs.jsonl`, `meta.json`) |
+| `results/` | Saved held-out live records (`runs.jsonl`, `meta.json`) |
+| `results-pilot-live-cloudflare/` | Saved pilot live records after offline rescoring, with before-and-after counts and the retraction audit |
+| `results-pilot-live-cloudflare-original-scorer/` | Original pilot records and scores under the first scorer |
 | `assets/` | Generated SVG figures |
 
 ## Credits and license
