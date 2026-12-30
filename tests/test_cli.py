@@ -136,6 +136,23 @@ def test_run_live_requires_opt_in_and_cap(tmp_path):
     assert code == 2
 
 
+def test_rescore_preserves_answers_and_writes_counts(tmp_path):
+    cases_dir = write_cases(tmp_path)
+    out_dir = tmp_path / "results"
+    assert main(["run", "--backend", "fixture-demo", "--cases-dir", str(cases_dir), "--out", str(out_dir)]) == 0
+    before = (out_dir / "runs.jsonl").read_text(encoding="utf-8")
+    code = main(["rescore", "--results", str(out_dir), "--cases-dir", str(cases_dir)])
+    assert code == 0
+    after_rows = [json.loads(line) for line in (out_dir / "runs.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    before_rows = [json.loads(line) for line in before.splitlines() if line.strip()]
+    assert [row["answer"] for row in after_rows] == [row["answer"] for row in before_rows]
+    assert (out_dir / "scorer-before-after.json").exists()
+    assert (out_dir / "retraction-audit.json").exists()
+    meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
+    assert meta["scorer_version"] == "retraction-clause-v2"
+    assert meta["provider_calls_for_rescore"] == 0
+
+
 def test_report_updates_readme_offline(tmp_path):
     cases_dir = write_cases(tmp_path)
     out_dir = tmp_path / "results"

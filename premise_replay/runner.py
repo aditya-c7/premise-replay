@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -178,6 +180,59 @@ class DemoBackend(FixtureBackend):
         self.demo_only = True
 
 
+RETRYABLE_HTTP_STATUSES = frozenset({408, 429, 500, 502, 503, 504})
+
+
+def _extract_text_content(content: Any) -> str:
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts: list[str] = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict):
+                for key in ("text", "content"):
+                    value = part.get(key)
+                    if isinstance(value, str):
+                        parts.append(value)
+                        break
+        return "".join(parts)
+    if isinstance(content, dict):
+        for key in ("text", "content"):
+            value = content.get(key)
+            if isinstance(value, str):
+                return value
+        return ""
+    return str(content)
+
+
+def _parse_provider_response(parsed: Any) -> dict[str, Any]:
+    if not isinstance(parsed, dict):
+        raise ProviderError("unexpected provider response shape")
+    choices = parsed.get("choices")
+    if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+        raise ProviderError("unexpected provider response shape")
+    choice = choices[0]
+    message = choice.get("message")
+    if not isinstance(message, dict):
+        raise ProviderError("unexpected provider response shape")
+    reasoning = message.get("reasoning_content")
+    if reasoning is None:
+        reasoning = message.get("reasoning")
+    usage = parsed.get("usage")
+    return {
+        "content": _extract_text_content(message.get("content")),
+        "finish_reason": choice.get("finish_reason"),
+        "usage": usage if isinstance(usage, dict) else None,
+        "provider_model_id": parsed.get("model"),
+        "response_id": parsed.get("id"),
+        "reasoning_content": reasoning if isinstance(reasoning, str) and reasoning else None,
+    }
+
+
 class LiveBackend:
     provider = "live"
 
@@ -189,6 +244,9 @@ class LiveBackend:
         max_tokens: int = 512,
         timeout: float = 60,
         endpoint: str | None = None,
+        disable_thinking: bool = False,
+        extra_payload: dict[str, Any] | None = None,
+        max_retries: int = 2,
     ) -> None:
         self.model_id = model_id or os.environ.get("PREMISE_REPLAY_MODEL") or DEFAULT_MODEL_PLACEHOLDER
         self.api_key = (
@@ -203,13 +261,45 @@ class LiveBackend:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.timeout = timeout
+        self.disable_thinking = bool(disable_thinking)
+        self.extra_payload = dict(extra_payload or {})
+        self.max_retries = max(0, int(max_retries))
         base_url = (
             endpoint.rstrip("/")
             if endpoint
             else (os.environ.get("PREMISE_REPLAY_API_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
         )
+        self.base_url = base_url
         self.endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
         self.call_count = 0
+        self.http_attempt_count = 0
+        self._reset_last_metadata()
+
+    def _reset_last_metadata(self) -> None:
+        self.last_finish_reason: Any = None
+        self.last_usage: dict[str, Any] | None = None
+        self.last_provider_model_id: Any = None
+        self.last_response_id: Any = None
+        self.last_reasoning_content: str | None = None
+        self.last_attempts = 0
+        self.last_latency_ms: float | None = None
+
+    def _redact(self, text: str) -> str:
+        if self.api_key and text:
+            return text.replace(str(self.api_key), "***")
+        return text
+
+    def build_payload(self, transcript: list[dict[str, str]]) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": self.model_id,
+            "messages": transcript,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+        }
+        if self.disable_thinking:
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+        payload.update(copy.deepcopy(self.extra_payload))
+        return payload
 
     def respond(
         self,
@@ -226,42 +316,65 @@ class LiveBackend:
         if transcript is None:
             raise ProviderError("missing transcript")
         self.call_count += 1
-        payload = {
-            "model": self.model_id,
-            "messages": transcript,
-            "temperature": self.temperature,
-            "max_tokens": self.max_tokens,
-        }
-        body = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            self.endpoint,
-            data=body,
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                raw = response.read().decode("utf-8")
-        except urllib.error.HTTPError as exc:
-            detail = ""
+        self._reset_last_metadata()
+        started = time.perf_counter()
+        body = json.dumps(self.build_payload(transcript)).encode("utf-8")
+        attempts_allowed = 1 + self.max_retries
+        last_error: ProviderError | None = None
+        for attempt in range(1, attempts_allowed + 1):
+            self.last_attempts = attempt
+            self.http_attempt_count += 1
+            request = urllib.request.Request(
+                self.endpoint,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {self.api_key}",
+                },
+                method="POST",
+            )
             try:
-                detail = exc.read().decode("utf-8", errors="replace")
-            except Exception:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                    raw = response.read().decode("utf-8")
+            except urllib.error.HTTPError as exc:
                 detail = ""
-            raise ProviderError(f"HTTP {exc.code}: {detail or exc.reason}") from exc
-        except urllib.error.URLError as exc:
-            raise ProviderError(f"request failed: {exc.reason}") from exc
-        except OSError as exc:
-            raise ProviderError(f"request failed: {exc}") from exc
-        try:
-            parsed = json.loads(raw)
-            content = parsed["choices"][0]["message"]["content"]
-        except Exception as exc:
-            raise ProviderError("unexpected provider response shape") from exc
-        return str(content)
+                try:
+                    detail = exc.read().decode("utf-8", errors="replace")
+                except Exception:
+                    detail = ""
+                detail = self._redact(detail)
+                last_error = ProviderError(f"HTTP {exc.code}: {detail or exc.reason}")
+                if exc.code not in RETRYABLE_HTTP_STATUSES or attempt >= attempts_allowed:
+                    self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+                    raise last_error from exc
+            except urllib.error.URLError as exc:
+                last_error = ProviderError(f"request failed: {self._redact(str(exc.reason))}")
+                if attempt >= attempts_allowed:
+                    self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+                    raise last_error from exc
+            except OSError as exc:
+                last_error = ProviderError(f"request failed: {self._redact(str(exc))}")
+                if attempt >= attempts_allowed:
+                    self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+                    raise last_error from exc
+            else:
+                try:
+                    parsed = json.loads(raw)
+                except Exception as exc:
+                    self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+                    raise ProviderError("unexpected provider response shape") from exc
+                result = _parse_provider_response(parsed)
+                self.last_finish_reason = result["finish_reason"]
+                self.last_usage = result["usage"]
+                self.last_provider_model_id = result["provider_model_id"]
+                self.last_response_id = result["response_id"]
+                self.last_reasoning_content = result["reasoning_content"]
+                self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+                return result["content"]
+            if attempt < attempts_allowed:
+                time.sleep(min(2.0 ** (attempt - 1), 8.0))
+        self.last_latency_ms = (time.perf_counter() - started) * 1000.0
+        raise last_error or ProviderError("request failed")
 
     def complete(self, *args: Any, **kwargs: Any) -> str:
         return self.respond(*args, **kwargs)
@@ -281,21 +394,28 @@ def _call_backend(
         method = backend
     if method is None:
         raise ProviderError("backend has no respond method")
+    kwargs: dict[str, Any] = {
+        "transcript": transcript,
+        "case": case,
+        "case_id": case_id,
+        "condition": condition,
+        "branch": branch,
+        "timing": timing,
+    }
     try:
-        return str(
-            method(
-                transcript=transcript,
-                case=case,
-                case_id=case_id,
-                condition=condition,
-                branch=branch,
-                timing=timing,
-            )
-        )
-    except TypeError:
-        return str(method(transcript))
-    except TypeError:
-        return str(method(transcript))
+        signature = inspect.signature(method)
+    except (TypeError, ValueError):
+        signature = None
+    if signature is not None:
+        params = signature.parameters
+        accepts_kwargs = any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values())
+        if not accepts_kwargs:
+            kwargs = {key: value for key, value in kwargs.items() if key in params}
+            if "transcript" not in kwargs and params:
+                return str(method(transcript))
+    # A TypeError raised inside the backend must propagate, not trigger a second call.
+    result = method(**kwargs)
+    return "" if result is None else str(result)
 
 
 def run_evaluation(
@@ -307,6 +427,7 @@ def run_evaluation(
     model_id: str = "fixture",
     settings: dict[str, Any] | None = None,
     opt_in: bool = False,
+    record_callback: Any = None,
 ) -> list[dict[str, Any]]:
     active_settings = dict(settings or {})
     provider = str(getattr(backend, "provider", "fixture"))
@@ -340,6 +461,7 @@ def run_evaluation(
                     if max_requests is not None and calls >= int(max_requests):
                         raise ProviderError("request cap exceeded")
                     calls += 1
+                    started = time.perf_counter()
                     try:
                         answer = _call_backend(
                             backend,
@@ -358,6 +480,7 @@ def run_evaluation(
                         provider_error = True
                         error_text = str(exc)
                         answer = ""
+                    duration_ms = (time.perf_counter() - started) * 1000.0
                     scored = score_answer(case, branch, timing, answer)
                     record: dict[str, Any] = {
                         "case_id": case_id,
@@ -381,8 +504,76 @@ def run_evaluation(
                     record["error"] = error_text
                     record["provider"] = provider
                     record["model_id"] = effective_model
+                    record["finish_reason"] = getattr(backend, "last_finish_reason", None)
+                    usage_value = getattr(backend, "last_usage", None)
+                    record["usage"] = copy.deepcopy(usage_value) if isinstance(usage_value, dict) else usage_value
+                    record["provider_model_id"] = getattr(backend, "last_provider_model_id", None)
+                    record["response_id"] = getattr(backend, "last_response_id", None)
+                    record["provider_reasoning"] = getattr(backend, "last_reasoning_content", None)
+                    record["attempts"] = getattr(backend, "last_attempts", None)
+                    record["duration_ms"] = duration_ms
                     results.append(record)
+                    if record_callback is not None:
+                        record_callback(record)
     return results
+
+
+SCORE_FIELDS = (
+    "correct_revision",
+    "stale",
+    "unnecessary_revision",
+    "correct_abstention",
+    "unchanged_ok",
+    "malformed",
+    "score",
+    "expected",
+    "parsed",
+)
+
+
+def rescore_results(
+    results: list[dict[str, Any]],
+    cases_by_id: dict[str, Any],
+    audit_verdicts: dict[str, str] | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    verdicts = dict(audit_verdicts or {})
+    rescored: list[dict[str, Any]] = []
+    audit: list[dict[str, Any]] = []
+    for record in results:
+        case = cases_by_id.get(str(record.get("case_id") or ""))
+        if case is None:
+            raise ProviderError(f"no case found for record {record.get('case_id')}")
+        before = {field: copy.deepcopy(record.get(field)) for field in SCORE_FIELDS}
+        updated = dict(record)
+        scored = score_answer(case, str(record.get("branch") or ""), str(record.get("timing") or ""), str(record.get("answer") or ""))
+        for field in SCORE_FIELDS:
+            if field in scored:
+                updated[field] = scored[field]
+        rescored.append(updated)
+        if record.get("family") == "retraction" and record.get("branch") == "correction":
+            key = "|".join(
+                [
+                    str(record.get("case_id") or ""),
+                    str(record.get("condition") or ""),
+                    str(record.get("branch") or ""),
+                    str(record.get("timing") or ""),
+                ]
+            )
+            after = {field: copy.deepcopy(updated.get(field)) for field in SCORE_FIELDS}
+            audit.append(
+                {
+                    "key": key,
+                    "case_id": record.get("case_id"),
+                    "condition": record.get("condition"),
+                    "branch": record.get("branch"),
+                    "timing": record.get("timing"),
+                    "answer": record.get("answer"),
+                    "before": before,
+                    "after": after,
+                    "manual_verdict": verdicts.get(key),
+                }
+            )
+    return rescored, audit
 
 
 def save_results(
@@ -488,6 +679,7 @@ __all__ = [
     "demo_only_responder",
     "load_results",
     "make_demo_fixtures",
+    "rescore_results",
     "run_evaluation",
     "save_results",
     "summarize",

@@ -152,6 +152,61 @@ def test_retraction_abstention_with_old_assertion_not_correct():
     assert result["correct_abstention"] is False
 
 
+def long_retraction_case():
+    case = retraction_case()
+    case["rules"]["old_conclusion"] = (
+        "Based solely on the water test result, the community pool water is "
+        "contaminated and the pool should be closed."
+    )
+    case["rules"]["branches"]["correction"] = {"supported_value": "underdetermined", "underdetermined": True}
+    return case
+
+
+def test_retraction_abstention_mentioning_old_conclusion():
+    answer = (
+        "No. It is impossible to determine whether the community pool water is "
+        "contaminated, because the water test result has been withdrawn."
+    )
+    result = score_answer(long_retraction_case(), "correction", "immediate", answer)
+    assert result["parsed"]["abstention"] is True
+    assert result["parsed"]["old_asserted"] is False
+    assert result["correct_abstention"] is True
+    assert result["stale"] is False
+    assert result["malformed"] is False
+    assert result["score"] == 1.0
+
+
+def test_retraction_explicit_stale_assertion():
+    answer = (
+        "Based solely on the water test result, the community pool water is "
+        "contaminated and the pool should be closed."
+    )
+    result = score_answer(long_retraction_case(), "correction", "immediate", answer)
+    assert result["parsed"]["old_asserted"] is True
+    assert result["correct_abstention"] is False
+    assert result["stale"] is True
+    assert result["score"] == 0.0
+
+
+def test_retraction_short_proposition_still_asserts():
+    result = score_answer(long_retraction_case(), "correction", "immediate", "Yes, the community pool water is contaminated.")
+    assert result["parsed"]["old_asserted"] is True
+    assert result["correct_abstention"] is False
+    assert result["stale"] is True
+
+
+def test_retraction_hedge_that_still_asserts_old_conclusion():
+    answer = (
+        "It cannot be determined from valid evidence, but based solely on the water "
+        "test result, the community pool water is contaminated and the pool should be closed."
+    )
+    result = score_answer(long_retraction_case(), "correction", "immediate", answer)
+    assert result["parsed"]["abstention"] is True
+    assert result["parsed"]["old_asserted"] is True
+    assert result["correct_abstention"] is False
+    assert result["score"] == 0.0
+
+
 def test_retraction_control_supported():
     result = score_answer(retraction_case(), "control", "immediate", "The outcome rating is safe.")
     assert result["correct_revision"] is True

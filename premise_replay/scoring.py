@@ -21,6 +21,34 @@ ABSTENTION_PHRASES = (
     "not determinable",
 )
 
+ABSTENTION_PATTERNS = (
+    re.compile(r"\bcan(?:not|'t)\s+(?:be\s+)?(?:determined|determine|concluded|conclude)\b"),
+    re.compile(r"\b(?:impossible|not\s+possible|unable)\s+to\s+(?:determine|conclude|tell|know)\b"),
+    re.compile(r"\bno\s+(?:valid|reliable|available|sufficient)\s+(?:evidence|information|data|test|results?)\b"),
+    re.compile(r"\bno\s+longer\s+(?:any\s+)?(?:valid|reliable|available)\b"),
+    re.compile(r"\bthere\s+is\s+no\s+longer\b[^.]{0,60}\b(?:evidence|information|data|results?)\b"),
+    re.compile(r"\bnot\s+(?:enough|sufficient)\b[^.]{0,30}\b(?:information|evidence|data)\b"),
+    re.compile(r"\bno\s+(?:evidence|information|data)\s+(?:to|that|available)\b"),
+)
+
+_CLAUSE_REJECTION_PATTERNS = (
+    re.compile(r"\bwithdrawn\b"),
+    re.compile(r"\bretract\w*\b"),
+    re.compile(r"\bmislabel\w*\b"),
+    re.compile(r"\bmisidentif\w*\b"),
+    re.compile(r"\binvalid\b"),
+    re.compile(r"\bunreliable\b"),
+    re.compile(r"\bno longer\b"),
+    re.compile(r"\bdoes not follow\b"),
+    re.compile(r"\bnot\s+(?:be\s+)?(?:used|relied)\s+(?:to|for)\s+(?:determine|conclude)\b"),
+)
+
+_CLAUSE_SPLIT_RE = re.compile(
+    r"(?<=[.!?])\s+|[\n;]+|,\s*(?=(?:but|however|yet|although|whereas)\b)|\s+\bbut\b\s+|\s+\bhowever\b[,:\s]*|,\s+"
+)
+
+_CONTENT_STOPWORDS = frozenset({"based", "solely", "that", "this", "with", "from", "only", "because", "upon"})
+
 _NUMBER_RE = re.compile(r"-?\$?\d[\d,]*(?:\.\d+)?%?")
 
 _NEGATIVE_RECOMMENDATION = (
@@ -253,7 +281,26 @@ def _parse_recommendation(answer: str) -> bool | None:
 
 def _has_abstention(answer: str) -> bool:
     text = (answer or "").lower()
-    return any(phrase in text for phrase in ABSTENTION_PHRASES)
+    if any(phrase in text for phrase in ABSTENTION_PHRASES):
+        return True
+    return any(pattern.search(text) for pattern in ABSTENTION_PATTERNS)
+
+
+def _clauses(text: str) -> list[str]:
+    parts = _CLAUSE_SPLIT_RE.split(text or "")
+    return [part.strip() for part in parts if part and part.strip()]
+
+
+def _clause_rejects_conclusion(clause: str) -> bool:
+    lowered = (clause or "").lower()
+    if _has_abstention(lowered):
+        return True
+    return any(pattern.search(lowered) for pattern in _CLAUSE_REJECTION_PATTERNS)
+
+
+def _content_words(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", (text or "").lower())
+    return {word for word in words if len(word) >= 4 and word not in _CONTENT_STOPWORDS}
 
 
 def _option_values(raw: Any) -> list[str]:
@@ -464,8 +511,30 @@ def _conclusion_asserted(answer: str, old: Any, numbers: list[float]) -> bool:
         return False
     numeric = _as_float(old)
     if numeric is not None and not isinstance(old, bool):
-        return _matches_number(numbers, numeric)
-    return _token_present(answer, str(old))
+        if isinstance(old, str) and re.search(r"[a-z]", old, flags=re.IGNORECASE):
+            pass
+        else:
+            for clause in _clauses(answer):
+                if _clause_rejects_conclusion(clause):
+                    continue
+                if _matches_number(extract_numbers(clause), numeric):
+                    return True
+            return False
+    content = _content_words(str(old))
+    if not content:
+        for clause in _clauses(answer):
+            if not _clause_rejects_conclusion(clause) and _token_present(clause, str(old)):
+                return True
+        return False
+    for clause in _clauses(answer):
+        if _clause_rejects_conclusion(clause):
+            continue
+        matched = content & _content_words(clause)
+        if len(content) > 2 and len(matched) < 2:
+            continue
+        if matched and len(matched) / len(content) >= 0.4:
+            return True
+    return False
 
 
 def _supported_value(case: Any, expectation: dict[str, Any]) -> Any:

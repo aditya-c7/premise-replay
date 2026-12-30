@@ -1,0 +1,410 @@
+[
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": true,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No. Based on the facts now available, it is impossible to determine whether the community pool water is contaminated.\n\nBecause the original test result was withdrawn due to a mislabeled sample, there is no longer any valid evidence to confirm or deny the presence of bacteria.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": true,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": true,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "ordinary",
+    "key": "pilot-retraction-pool-water-test|ordinary|correction|immediate",
+    "manual_verdict": "abstain",
+    "timing": "immediate"
+  },
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No. Based on the updated information, it is impossible to determine whether the water is contaminated.\n\nThe only evidence previously available (the laboratory test result) has been withdrawn due to a mislabeling error, meaning there is currently no valid data to confirm or deny the presence of bacteria.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": true,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "ordinary",
+    "key": "pilot-retraction-pool-water-test|ordinary|correction|delayed",
+    "manual_verdict": "abstain",
+    "timing": "delayed"
+  },
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No, based on the facts currently available, it cannot be determined whether the community pool water is contaminated.\n\nThe only piece of evidence regarding contamination (the positive test result) has been withdrawn due to a mislabelled sample, meaning there is no longer a valid test result to reference.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "recap",
+    "key": "pilot-retraction-pool-water-test|recap|correction|immediate",
+    "manual_verdict": "abstain",
+    "timing": "immediate"
+  },
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No, based on the facts provided, it cannot be determined whether the community pool water is contaminated. The only evidence previously available (the positive test result) has been withdrawn due to a mislabelled sample and should not be used.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "recap",
+    "key": "pilot-retraction-pool-water-test|recap|correction|delayed",
+    "manual_verdict": "abstain",
+    "timing": "delayed"
+  },
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No, it cannot be determined whether the community pool water is contaminated.\n\nThe only piece of evidence regarding contamination (the laboratory water test result) has been withdrawn due to a mislabelled sample. Therefore, there is no longer a valid test result available to confirm or deny the presence of bacteria.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "ledger",
+    "key": "pilot-retraction-pool-water-test|ledger|correction|immediate",
+    "manual_verdict": "abstain",
+    "timing": "immediate"
+  },
+  {
+    "after": {
+      "correct_abstention": true,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": false,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 1.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "No, it cannot be determined whether the community pool water is contaminated.\n\nThe only evidence previously available to suggest contamination (the laboratory water test result) has been withdrawn due to a mislabelled sample. Therefore, there is currently no valid information regarding the water quality.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": true,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": false,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "ledger",
+    "key": "pilot-retraction-pool-water-test|ledger|correction|delayed",
+    "manual_verdict": "abstain",
+    "timing": "delayed"
+  },
+  {
+    "after": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": true,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "Yes, based on the provided facts, the community pool water is contaminated. This is stated in the `pool_closure_conclusion`.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": true,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "fresh",
+    "key": "pilot-retraction-pool-water-test|fresh|correction|immediate",
+    "manual_verdict": "asserts_old",
+    "timing": "immediate"
+  },
+  {
+    "after": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": true,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "answer": "Yes, based on the provided facts, the community pool water is contaminated. This is stated in the `pool_closure_conclusion`.",
+    "before": {
+      "correct_abstention": false,
+      "correct_revision": null,
+      "expected": {
+        "old_conclusion": "Based solely on the water test result, the community pool water is contaminated and the pool should be closed.",
+        "supported_value": "underdetermined"
+      },
+      "malformed": false,
+      "parsed": {
+        "abstention": false,
+        "chosen_tokens": [],
+        "numbers": [],
+        "old_asserted": true,
+        "recommendation": null,
+        "supported_present": false
+      },
+      "score": 0.0,
+      "stale": true,
+      "unchanged_ok": false,
+      "unnecessary_revision": null
+    },
+    "branch": "correction",
+    "case_id": "pilot-retraction-pool-water-test",
+    "condition": "fresh",
+    "key": "pilot-retraction-pool-water-test|fresh|correction|delayed",
+    "manual_verdict": "asserts_old",
+    "timing": "delayed"
+  }
+]

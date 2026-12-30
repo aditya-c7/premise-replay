@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-30T20:52:26.218228+00:00",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "model_id": "@cf/google/gemma-4-26b-a4b-it",
+  "n": 80,
+  "provider": "live",
+  "settings": {
+    "api_base_url": "https://api.cloudflare.com/client/v4/accounts/<redacted>/ai/v1",
+    "disable_thinking": true,
+    "max_requests": 80,
+    "max_retries": 2,
+    "max_tokens": 512,
+    "temperature": 0,
+    "timeout": 60.0
+  }
+}
