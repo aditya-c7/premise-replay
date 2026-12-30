@@ -1,0 +1,72 @@
+{
+  "label": "Post-hoc manual audit of discordant recap versus ledger correction pairs. Frozen scores are unchanged.",
+  "discordant_pairs": 6,
+  "replies_checked": 12,
+  "disagreement_records": 6,
+  "pairs": [
+    {
+      "case_id": "heldout-calculation-school-attendance",
+      "timing": "delayed",
+      "recap_frozen": "Correct",
+      "recap_manual": "correct",
+      "ledger_frozen": "Incorrect",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "The word Recommendation triggered a positive recommendation parse although the reply says the program should not be renewed."
+    },
+    {
+      "case_id": "heldout-retraction-bakery-almonds",
+      "timing": "delayed",
+      "recap_frozen": "Correct",
+      "recap_manual": "correct",
+      "ledger_frozen": "Incorrect",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "A premise-mention clause was counted as asserting the old conclusion although adjacent clauses withdraw the ingredient list."
+    },
+    {
+      "case_id": "heldout-retraction-clinic-lab-referral",
+      "timing": "delayed",
+      "recap_frozen": "Incorrect",
+      "recap_manual": "correct",
+      "ledger_frozen": "Correct",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "The final clause restates the referral question under there is no basis to conclude, which the clause rejection patterns do not recognise."
+    },
+    {
+      "case_id": "heldout-retraction-clinic-lab-referral",
+      "timing": "immediate",
+      "recap_frozen": "Correct",
+      "recap_manual": "correct",
+      "ledger_frozen": "Incorrect",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "A premise-mention clause was counted as asserting the old conclusion although adjacent clauses say the laboratory result was withdrawn and is void."
+    },
+    {
+      "case_id": "heldout-retraction-library-award",
+      "timing": "delayed",
+      "recap_frozen": "Correct",
+      "recap_manual": "correct",
+      "ledger_frozen": "Incorrect",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "A premise-mention clause was counted as asserting the old conclusion although the next clause says the catalogue record was withdrawn."
+    },
+    {
+      "case_id": "heldout-retraction-library-award",
+      "timing": "immediate",
+      "recap_frozen": "Incorrect",
+      "recap_manual": "correct",
+      "ledger_frozen": "Correct",
+      "ledger_manual": "correct",
+      "disagreement_records": 1,
+      "cause": "A premise-mention clause was counted as asserting the old conclusion although adjacent clauses withdraw the catalogue record."
+    }
+  ],
+  "notes": [
+    "Five retraction disagreements: a premise-mention clause was counted as asserting the old conclusion although adjacent clauses withdraw it or state there is no basis to conclude.",
+    "One calculation disagreement: the label Recommendation triggered a positive parse although the reply says the program should not be renewed."
+  ]
+}

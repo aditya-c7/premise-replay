@@ -6,7 +6,7 @@
   "provider": "live",
   "scorer_version": "retraction-clause-v2",
   "settings": {
-    "api_base_url": "https://api.cloudflare.com/client/v4/accounts/<redacted>/ai/v1",
+    "api_base_url": "<redacted>",
     "disable_thinking": true,
     "max_requests": 288,
     "max_retries": 2,

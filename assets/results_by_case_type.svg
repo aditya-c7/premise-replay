@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="232" viewBox="0 0 640 232">
+<title>Primary accuracy by case type</title>
+<rect x="0" y="0" width="640" height="232" fill="#ffffff"/>
+<text x="20" y="28" font-family="sans-serif" font-size="18">Primary accuracy by case type</text>
+<text x="20" y="68" font-family="sans-serif" font-size="13">eligibility: 48/48 (100.0%)</text>
+<rect x="20" y="74" width="330" height="16" fill="#e5e7eb"/>
+<rect x="20" y="74" width="330" height="16" fill="#2563eb"/>
+<text x="20" y="120" font-family="sans-serif" font-size="13">calculation: 35/48 (72.9%)</text>
+<rect x="20" y="126" width="330" height="16" fill="#e5e7eb"/>
+<rect x="20" y="126" width="240" height="16" fill="#2563eb"/>
+<text x="20" y="172" font-family="sans-serif" font-size="13">retraction: 23/48 (47.9%)</text>
+<rect x="20" y="178" width="330" height="16" fill="#e5e7eb"/>
+<rect x="20" y="178" width="158" height="16" fill="#2563eb"/>
+</svg>

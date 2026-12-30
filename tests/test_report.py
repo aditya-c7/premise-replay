@@ -82,8 +82,8 @@ def test_live_section_accuracy_pilot_and_transcripts():
         },
         raw_links=["[Held-out live records](results/runs.jsonl)"],
     )
-    assert "all provider-success responses with malformed scored as zero" in section
-    assert "scorable responses only" in section
+    assert "test-model scored 3/6 correction probes" in section
+    assert "Paired recap versus ledger, correction branches: 2 improved, 0 worsened, 0 tied (2 pairs)" in section
     assert "Correction branches only" in section
     assert "Control branches only" in section
     assert "Transcript excerpt: recap versus ledger" in section
@@ -95,17 +95,69 @@ def test_live_section_accuracy_pilot_and_transcripts():
     assert "\u2014" not in section
 
 
+def test_replay_table_links_raw_lines():
+    answers = {
+        "ordinary": "Attendance Rate: 85.5%. Decision: The program should not be renewed.",
+        "recap": "Attendance rate is 85.5%. The program should not be renewed.",
+        "ledger": "Attendance Rate: 85.5%. Recommendation: No, the program should not be renewed.",
+        "fresh": "The attendance rate is 85.5%. The program should not be renewed.",
+    }
+    correct = {"ordinary": True, "recap": True, "ledger": False, "fresh": True}
+    rows = []
+    for condition in ("ordinary", "recap", "ledger", "fresh"):
+        rows.append(
+            {
+                "case_id": "heldout-calculation-school-attendance",
+                "family": "calculation",
+                "split": "heldout",
+                "condition": condition,
+                "branch": "correction",
+                "timing": "delayed",
+                "answer": answers[condition],
+                "correct_revision": correct[condition],
+                "correct_abstention": None,
+                "stale": False,
+                "unnecessary_revision": None,
+                "unchanged_ok": True,
+                "malformed": False,
+                "provider_error": False,
+                "provider": "live",
+                "model_id": "@cf/google/gemma-4-26b-a4b-it",
+                "score": 1.0 if correct[condition] else 0.0,
+                "expected": {"metric_value": 85.5, "recommendation": False},
+                "prompt_transcript": [
+                    {"role": "user", "content": "Correction: 800 students were enrolled, not 720 students."}
+                ],
+            }
+        )
+    section = render_results_section(
+        rows,
+        {"provider": "live", "model_id": "@cf/google/gemma-4-26b-a4b-it"},
+        family_plot_relpath="assets/results_by_case_type.svg",
+    )
+    assert "Gemma 4 scored 3/4 correction probes" in section
+    assert "Shared correction: 800 students were enrolled" in section
+    assert "Expected answer: 85.5% and do not renew" in section
+    assert "results/runs.jsonl#L2" in section
+    assert "results/runs.jsonl#L3" in section
+    assert "ledger incorrect" in section
+    assert "fresh (reference)" in section
+
+
 def test_make_plots_valid_svg_with_labels(tmp_path):
     paths = make_plots(live_results(), tmp_path / "assets")
-    assert len(paths) == 2
+    assert len(paths) == 3
+    assert (tmp_path / "assets" / "results_by_case_type.svg").exists()
     for path in paths:
         assert Path(path).exists()
         tree = ET.parse(path)
         root = tree.getroot()
         assert root.tag.endswith("svg")
         text = Path(path).read_text(encoding="utf-8")
-        assert "ordinary" in text
         assert "%" in text
+    combined = "".join(Path(path).read_text(encoding="utf-8") for path in paths)
+    assert "ordinary" in combined
+    assert "calculation" in combined
 
 
 def test_update_readme_idempotent_and_replaces_old_results(tmp_path):

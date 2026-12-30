@@ -396,14 +396,18 @@ def _cmd_report(args: argparse.Namespace) -> int:
     raw_links: list[str] = []
     heldout_rel = _relpath(results_dir / "runs.jsonl")
     split_values = {str(item.get("split")) for item in results if item.get("split")}
-    records_label = "Held-out live records" if split_values == {"heldout"} else "Live records in this report"
+    records_label = "Held-out records" if split_values == {"heldout"} else "Live records in this report"
     raw_links.append(f"[{records_label}]({heldout_rel})")
     if pilot_dir_value and (Path(pilot_dir_value) / "runs.jsonl").exists():
         pilot_rel = _relpath(Path(pilot_dir_value) / "runs.jsonl")
-        raw_links.append(f"[Pilot live records, rescored offline]({pilot_rel})")
+        raw_links.append(f"[Pilot records]({pilot_rel})")
         original_dir = Path(str(pilot_dir_value) + "-original-scorer") / "runs.jsonl"
         if original_dir.exists():
-            raw_links.append(f"[Original pilot records under the first scorer]({_relpath(original_dir)})")
+            raw_links.append(f"[Original pilot records]({_relpath(original_dir)})")
+    audit_summary: dict[str, Any] | None = None
+    audit_path = results_dir / "posthoc-discordant-audit.json"
+    if audit_path.exists():
+        audit_summary = json.loads(audit_path.read_text(encoding="utf-8"))
     update_readme(
         readme_path,
         results,
@@ -412,6 +416,8 @@ def _cmd_report(args: argparse.Namespace) -> int:
         pilot_results=pilot_results,
         pilot_before_after=pilot_before_after,
         raw_links=raw_links,
+        audit_summary=audit_summary,
+        heldout_runs_relpath=heldout_rel,
     )
     print(f"readme: {readme_path}")
     for plot_path in plot_paths:
@@ -438,13 +444,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-thinking",
         action="store_true",
         default=os.environ.get("PREMISE_REPLAY_NO_THINKING", "").lower() in ("1", "true", "yes"),
-        help="send chat_template_kwargs enable_thinking=false (Cloudflare Workers AI Gemma)",
+        help="send chat_template_kwargs enable_thinking=false",
     )
     run_parser.add_argument("--timeout", type=float, default=60)
     run_parser.add_argument("--resume", action="store_true", help="keep checkpoint records in runs.jsonl.partial and only call missing combinations")
     run_parser.set_defaults(func=_cmd_run)
     rescore_parser = subparsers.add_parser("rescore")
-    rescore_parser.add_argument("--results", default="results-pilot-live-cloudflare")
+    rescore_parser.add_argument("--results", default="results-pilot-live")
     rescore_parser.add_argument("--cases-dir", default="data")
     rescore_parser.add_argument("--audit-verdicts", default=None)
     rescore_parser.set_defaults(func=_cmd_rescore)

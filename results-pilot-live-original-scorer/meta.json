@@ -4,11 +4,8 @@
   "model_id": "@cf/google/gemma-4-26b-a4b-it",
   "n": 80,
   "provider": "live",
-  "provider_calls_for_rescore": 0,
-  "rescored_offline": true,
-  "scorer_version": "retraction-clause-v2",
   "settings": {
-    "api_base_url": "https://api.cloudflare.com/client/v4/accounts/<redacted>/ai/v1",
+    "api_base_url": "<redacted>",
     "disable_thinking": true,
     "max_requests": 80,
     "max_retries": 2,

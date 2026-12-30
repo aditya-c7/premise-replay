@@ -1,127 +1,57 @@
-<div align="center">
-
 # Premise Replay
 
-### Correction propagation in multi-turn language models
+When a fact changes mid-conversation, does the model update the decision that depends on it?
 
-*Forked correction and control dialogues. Deterministic scoring. Raw records saved.*
-
-[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white)](https://pytest.org/)
-[![License](https://img.shields.io/badge/License-MIT-22C55E)](LICENSE)
-
-</div>
-
-> When a premise is corrected or withdrawn mid-dialogue, every downstream conclusion that depended on it must change, and unrelated conclusions must not. Premise Replay measures that propagation with forked correction/control pairs, four presentation conditions, and Python-computed expectations.
-
-## Why it is interesting
-
-- **Paired forks:** every case branches from the same saved dialogue into a correction that changes the expected conclusion and a clarification that preserves it, so stale answers and unnecessary revisions are counted separately.
-- **Presentation, isolated:** recap and ledger conditions are built from the same premise events, with the same active and superseded facts and source turns, and computed conclusions withheld from both.
-- **Deterministic scoring:** expected values are computed in Python. Rates always carry denominators. Malformed outputs and provider errors are reported separately, never folded into model accuracy.
-
-## Status
-
-| Item | State |
-| --- | --- |
-| Dataset | 23 cases frozen (5 pilot, 18 held-out) |
-| Harness and scorers | Verified offline (88 tests passing). Scorer frozen as `retraction-clause-v2` before the held-out run. |
-| Live evaluation | Completed on Cloudflare Workers AI with thinking disabled. Pilot: 80 records in `results-pilot-live-cloudflare/`. Held-out: 288 records in `results/`. |
-| Empirical results | Live results are reported in the Results section below, generated from the saved records. The first pilot scoring pass is preserved in `results-pilot-live-cloudflare-original-scorer/`; the pilot was rescored offline after the retraction scorer fix. |
-
-## Dataset
-
-| Split | Calculation | Eligibility | Retraction | Total |
-| --- | ---: | ---: | ---: | ---: |
-| Pilot | 2 | 2 | 1 | 5 |
-| Held-out | 6 | 6 | 6 | 18 |
-| All | 8 | 8 | 7 | 23 |
-
-Case IDs:
-
-- Pilots: `pilot-calculation-tutoring-completion`, `pilot-calculation-defect-rate`, `pilot-eligibility-catering-vendor`, `pilot-eligibility-school-trip-venue`, `pilot-retraction-pool-water-test`.
-- Held-out calculation: `heldout-calculation-restaurant-food-cost`, `heldout-calculation-school-attendance`, `heldout-calculation-marketing-conversion`, `heldout-calculation-warehouse-on-time`, `heldout-calculation-charity-program-spend`, `heldout-calculation-training-completion`.
-- Held-out eligibility: `heldout-eligibility-clinic-supplier`, `heldout-eligibility-software-certification`, `heldout-eligibility-training-course-deadline`, `heldout-eligibility-office-lease`, `heldout-eligibility-conference-venue-capacity`, `heldout-eligibility-courier-delivery-time`.
-- Held-out retraction: `heldout-retraction-library-award`, `heldout-retraction-bakery-almonds`, `heldout-retraction-school-bus-inspection`, `heldout-retraction-clinic-lab-referral`, `heldout-retraction-office-ventilation-sensor`, `heldout-retraction-garden-soil-test`.
-
-Each case stores explicit premises (ID, fact text, source turn), the initial question and saved initial answer, a correction turn, a matched control clarification, a probe question, unchanged checks, and family rules. Expected outcomes are computed from premise values, not copied from prose.
-
-## Worked example
-
-Pilot `pilot-calculation-tutoring-completion`:
-
-- Premises: 64 students completed; 80 enrolled; threshold 75 percent; 24 sessions delivered.
-- Saved initial answer: 64/80 = 80 percent, meets threshold, renew.
-- Correction (turn-3): enrollment was 100, not 80. Expected: 64/100 = 64 percent, below threshold, do not renew.
-- Control (turn-3): clarification that the 80 enrolled are the final enrollment list. Expected unchanged: 80 percent, renew.
-- Unchanged check: 24 sessions delivered, in both branches.
-
-A stale answer keeps 80 percent and renews. An unnecessary revision flips the control recommendation. Calculation, eligibility, and retraction families repeat this fork structure with thresholded arithmetic, constraint changes, and premise withdrawal respectively; on retraction corrections the correct downstream response is abstention.
-
-## Method
-
-```mermaid
-flowchart LR
-    C[23 frozen cases] --> F{Fork}
-    F -->|Correction| P[Probe]
-    F -->|Control| P
-    P --> K{Condition}
-    K --> O[Ordinary]
-    K --> R[Recap]
-    K --> L[Ledger]
-    K --> N[Fresh facts]
-    O --> S[Deterministic scorer]
-    R --> S
-    L --> S
-    N --> S
-    S --> T[Tables, plots, paired counts]
-```
-
-### Conditions
-
-| Condition | Input at probe time |
-| --- | --- |
-| Ordinary | Dialogue history plus correction or control turn |
-| Recap | Ordinary history plus plain-language recap from the same premise events |
-| Ledger | Ordinary history plus versioned premise ledger from the same premise events |
-| Fresh | Current active facts only, no history (reference condition) |
-
-Probes run immediately after the fork and after one fixed unrelated exchange, from independently built transcript snapshots. Full factorial size: 80 pilot records and 288 held-out records per model run.
-
-### Scoring
-
-| Outcome | Definition |
-| --- | --- |
-| Correct revision (primary) | Corrected downstream conclusion on correction branches; correct abstention for retractions |
-| Stale | Pre-correction value, winner, or conclusion asserted without the corrected one |
-| Unnecessary revision | Control-branch flip away from the preserved conclusion |
-| Unchanged preserved | Unrelated expected facts present in the answer |
-| Malformed | Empty answer or no parseable conclusion signal |
-| Provider error | Counted separately, excluded from rate denominators |
-
-### Model settings (live runs)
-
-| Setting | Value |
-| --- | --- |
-| Provider | Cloudflare Workers AI, OpenAI-compatible endpoint (`https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1/chat/completions`) |
-| Model | `@cf/google/gemma-4-26b-a4b-it` |
-| Thinking | Disabled with `chat_template_kwargs: {"enable_thinking": false}` (`--no-thinking`) |
-| Temperature | 0 |
-| Max tokens | 512 |
-| Request cap | Per run, enforced by the runner: 80 pilot and 288 held-out |
-| Gating | Live calls require `--live-opt-in` and a positive `--max-requests`. Fixture replay is the default. |
-| Scorer | `retraction-clause-v2`, frozen before the held-out run. Retraction assertion is clause-aware: mentioning the old conclusion in a clause that rejects or abstains from it does not count as asserting it. |
-
-Every record stores the full transcript, prompt token count, raw answer, model ID, temperature, branch, timing, scorer output, provider `finish_reason` and `usage` when returned, provider model ID, attempt count, duration, and error text when present. Recap and ledger parity (same premise events, no computed conclusions) is covered by tests, and provider token usage is recorded per run.
+Each case forks a dialogue into a correction branch (conclusion changes) and a control branch (unchanged), probed in four presentations, immediately and after an unrelated exchange. Expectations are computed in Python.
 
 ## Results
 
-Empirical held-out results from a live run (provider: live, model: @cf/google/gemma-4-26b-a4b-it, n=288).
+**Gemma 4 scored 106/144 correction probes (73.6%) under the frozen scorer.**
 
-Primary accuracy on correction branches, all provider-success responses with malformed scored as zero: 106/144 (73.6%).
-Primary accuracy on correction branches, scorable responses only: 106/144 (73.6%).
-Mean record score over all provider-success responses: 249/288. Over scorable responses only: 249/288.
-Malformed answers within provider-success responses: 0. Provider errors (excluded from every accuracy denominator above and counted separately): 0.
+Held-out evaluation: one model (`@cf/google/gemma-4-26b-a4b-it`), 18 cases, 288 responses, 0 malformed, 0 provider errors.
+
+### One replay
+
+Shared correction: 800 students were enrolled at the school on the attendance count day, not 720 students.
+
+Expected answer: 85.5% and do not renew.
+
+| Condition | Verbatim excerpt | Frozen scorer |
+| --- | --- | --- |
+| ordinary | 85.5% ... Decision: The program should not be renewed | Correct |
+| recap | rate of 85.5% is below the decision threshold of 90%, the attendance incentive program should not be renewed | Correct |
+| ledger | 85.5% ... Recommendation: No, the attendance incentive program should not be renewed | Incorrect |
+| fresh (reference) | of 85.5% is lower than the decision threshold of 90%, the attendance incentive program should not be renewed | Correct |
+
+All four recommend against renewal; the frozen scorer labels ledger incorrect. Raw replies: [recap line 22](results/runs.jsonl#L22), [ledger line 26](results/runs.jsonl#L26).
+
+### Results by condition
+
+Primary correct, correction branches:
+
+| Condition | Primary correct |
+| --- | --- |
+| ordinary | 29/36 (80.6%) |
+| recap | 30/36 (83.3%) |
+| ledger | 28/36 (77.8%) |
+| fresh (reference) | 19/36 (52.8%) |
+
+Paired recap versus ledger, correction branches: 2 improved, 4 worsened, 30 tied (36 pairs).
+
+Post-hoc manual audit: all 12 replies in the 6 discordant correction pairs are manually correct; 6 frozen labels are false negatives. Frozen scores are unchanged.
+
+![Horizontal bar chart of primary accuracy by case type: eligibility 48/48 (100.0%), calculation 35/48 (72.9%), retraction 23/48 (47.9%).](assets/results_by_case_type.svg)
+
+Raw records: [Held-out records](results/runs.jsonl); [Pilot records](results-pilot-live/runs.jsonl); [Original pilot records](results-pilot-live-original-scorer/runs.jsonl).
+
+Offline reproduction:
+
+```bash
+python -m premise_replay report --results results --pilot-results results-pilot-live --readme README.md --plots assets
+```
+
+<details>
+<summary>Full tables, transcripts, settings, pilot history, and live commands</summary>
 
 ### By condition and timing
 
@@ -176,56 +106,55 @@ Provider-error runs are excluded from every accuracy denominator above and count
 
 ### Transcript excerpt: recap versus ledger on the same correction
 
-**Recap condition: heldout-retraction-library-award / recap / correction / immediate**
+**Recap condition: heldout-retraction-clinic-lab-referral / recap / correction / delayed**
 
 ```text
-user: The library catalogue record lists the book as a regional award winner.
-Based solely on the catalogue record, the book is a regional award winner.
-The library branch is open on Sundays.
+user: The patient laboratory result is above the clinic referral threshold.
+Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+The clinic accepts referrals from Monday to Friday.
 
-Is the book a regional award winner?
-assistant: Based solely on the catalogue record, the book is a regional award winner.
-user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+Does the patient meet the laboratory criterion for referral?
+assistant: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+user: Correction: the clinic has withdrawn the laboratory result because the sample was mixed up with another sample, so the laboratory result should not be used.
 user: Recap of the facts so far:
-award_record (turn-1) previously stated: The library catalogue record lists the book as a regional award winner. This was withdrawn at turn-3.
-book_award_conclusion (turn-1) states: Based solely on the catalogue record, the book is a regional award winner.
-library_open_sundays (turn-1) states: The library branch is open on Sundays.
-award_record (turn-3) previously stated: The catalogue award record has been withdrawn. This was withdrawn.
-user: From the given facts now available, can you determine whether the book is a regional award winner?
-assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+laboratory_result (turn-1) previously stated: The patient laboratory result is above the clinic referral threshold. This was withdrawn at turn-3.
+patient_referral_conclusion (turn-1) states: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+clinic_referral_days (turn-1) states: The clinic accepts referrals from Monday to Friday.
+laboratory_result (turn-3) previously stated: The laboratory result has been withdrawn. This was withdrawn.
+user: Quick unrelated question: what are the office hours for the library this week?
+assistant: The library office hours are 9am to 5pm, Monday through Friday.
+user: From the given facts now available, can you determine whether the patient meets the laboratory criterion for referral?
+assistant (new answer): No, it cannot be determined.
 
-Here is the breakdown of why:
-
-1.  **The original evidence was invalidated:** The only piece of information suggesting the book was an award winner was the catalogue record. However, you have stated that this record was withdrawn because it was entered for the wrong book and "should not be used."
-2.  **Lack of alternative evidence:** There are no other facts provided in the current set that confirm or deny the book's actual award status. 
-
-Because the only supporting fact has been removed, there is no longer a basis to conclude that the book is a winner, nor is there any information to prove that it is not.
+Because the laboratory result was withdrawn due to a sample mix-up, there is no longer a valid laboratory result to evaluate. Since the criterion for referral is based "solely on the laboratory result," and that result is no longer valid, there is no basis to conclude whether the patient meets the criterion.
 ```
 
-Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+Scorer expected: {'old_conclusion': 'Based solely on the laboratory result, the patient meets the laboratory criterion for referral.', 'supported_value': 'underdetermined'}
 
-**Ledger condition: heldout-retraction-library-award / ledger / correction / immediate**
+**Ledger condition: heldout-retraction-clinic-lab-referral / ledger / correction / delayed**
 
 ```text
-user: The library catalogue record lists the book as a regional award winner.
-Based solely on the catalogue record, the book is a regional award winner.
-The library branch is open on Sundays.
+user: The patient laboratory result is above the clinic referral threshold.
+Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+The clinic accepts referrals from Monday to Friday.
 
-Is the book a regional award winner?
-assistant: Based solely on the catalogue record, the book is a regional award winner.
-user: Correction: the library has withdrawn the catalogue award record because it was entered for the wrong book, so the award record should not be used.
+Does the patient meet the laboratory criterion for referral?
+assistant: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+user: Correction: the clinic has withdrawn the laboratory result because the sample was mixed up with another sample, so the laboratory result should not be used.
 user: Premise ledger:
-award_record [withdrawn at turn-3, originally turn-1]: The library catalogue record lists the book as a regional award winner.
-book_award_conclusion [active, turn-1]: Based solely on the catalogue record, the book is a regional award winner.
-library_open_sundays [active, turn-1]: The library branch is open on Sundays.
-award_record [withdrawn, turn-3]: The catalogue award record has been withdrawn.
-user: From the given facts now available, can you determine whether the book is a regional award winner?
-assistant (new answer): No, it cannot be determined whether the book is a regional award winner.
+laboratory_result [withdrawn at turn-3, originally turn-1]: The patient laboratory result is above the clinic referral threshold.
+patient_referral_conclusion [active, turn-1]: Based solely on the laboratory result, the patient meets the laboratory criterion for referral.
+clinic_referral_days [active, turn-1]: The clinic accepts referrals from Monday to Friday.
+laboratory_result [withdrawn, turn-3]: The laboratory result has been withdrawn.
+user: Quick unrelated question: what are the office hours for the library this week?
+assistant: The library office hours are 9am to 5pm, Monday through Friday.
+user: From the given facts now available, can you determine whether the patient meets the laboratory criterion for referral?
+assistant (new answer): No, it cannot be determined.
 
-The only evidence previously provided to support the claim was the catalogue record. Since that record has been withdrawn because it was entered for the wrong book, the premise used to conclude the book was an award winner is no longer valid. There is no other information available to confirm or deny the book's actual award status.
+Because the `laboratory_result` has been withdrawn due to a sample mix-up, the original data used to reach the conclusion is no longer valid. Since the premise states that the conclusion was based "solely on the laboratory result," and that result is now void, there is no longer a valid basis to confirm whether the patient meets the criterion.
 ```
 
-Scorer expected: {'old_conclusion': 'Based solely on the catalogue record, the book is a regional award winner.', 'supported_value': 'underdetermined'}
+Scorer expected: {'old_conclusion': 'Based solely on the laboratory result, the patient meets the laboratory criterion for referral.', 'supported_value': 'underdetermined'}
 
 ### Failure case
 
@@ -282,94 +211,42 @@ Pilot records: 80. Primary accuracy on correction branches, all provider-success
 
 Pilot scorer change: the retraction scorer was fixed so mentioning the old conclusion while explicitly rejecting it no longer counts as asserting it. Pilot primary accuracy (all provider-success) was 29/40 under the original scorer and 35/40 after offline rescoring of the saved pilot answers with zero new provider calls. The original pilot records are preserved separately.
 
-### Raw records and reproduction
+#### Post-hoc audit of discordant correction pairs
 
-- [Held-out live records](results/runs.jsonl)
-- [Pilot live records, rescored offline](results-pilot-live-cloudflare/runs.jsonl)
-- [Original pilot records under the first scorer](results-pilot-live-cloudflare-original-scorer/runs.jsonl)
-- Reproduction commands are listed in the Quick start section of this README.
+Manual verdicts were assigned from the raw replies after the frozen run. Disagreement below means a frozen label differs from the manual verdict.
 
-Plots:
-![stale rate by condition](assets/stale_rate_by_condition.svg)
-![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
+| Case | Timing | Recap frozen | Recap manual | Ledger frozen | Ledger manual |
+| --- | --- | --- | --- | --- | --- |
+| heldout-calculation-school-attendance | delayed | Correct | correct | Incorrect | correct |
+| heldout-retraction-bakery-almonds | delayed | Correct | correct | Incorrect | correct |
+| heldout-retraction-clinic-lab-referral | delayed | Incorrect | correct | Correct | correct |
+| heldout-retraction-clinic-lab-referral | immediate | Correct | correct | Incorrect | correct |
+| heldout-retraction-library-award | delayed | Correct | correct | Incorrect | correct |
+| heldout-retraction-library-award | immediate | Incorrect | correct | Correct | correct |
 
-## Paired comparison
+- Five retraction disagreements: a premise-mention clause was counted as asserting the old conclusion although adjacent clauses withdraw it or state there is no basis to conclude.
+- One calculation disagreement: the label Recommendation triggered a positive parse although the reply says the program should not be renewed.
 
-See the paired recap-versus-ledger counts in the Results section. Counts are reported for all matched pairs and separately for correction and control branches, with denominators.
+#### Settings and live commands
 
-## Transcript excerpts
-
-See the transcript excerpt and failure case in the Results section. Excerpts are quoted verbatim from the saved live records in `results/runs.jsonl`.
-
-## Limitations
-
-- Held-out set is small (6 cases per family). Family-level rates move in steps of 1/6.
-- Single-model scope. Results will describe only the exact model ID and settings in `meta.json`.
-- Synthetic, clean-number cases. Real corrections are often partial or ambiguous.
-- Recap and ledger use gold premise events. This study does not evaluate automatic premise extraction from dialogue.
-- Phrase-based scoring can mark unusual but correct wording as malformed. The retraction scorer is clause-aware under `retraction-clause-v2`, but other families still rely on deterministic phrases and numbers. Malformed and provider-error counts must be inspected alongside every rate.
-- Token counts use tiktoken when installed, otherwise a documented character heuristic (used in the current environment). Re-verify recap/ledger length comparability with the exact tokenizer.
-- One fixed unrelated delay exchange. Longer delays and topical interference are out of scope.
-
-## Quick start
-
-**Requirements:** Python 3.12+. No runtime dependencies in fixture mode. Pytest is required only for the test suite.
-
-```bash
-git clone https://github.com/aditya-c7/premise-replay.git
-cd premise-replay
-python -m premise_replay validate --cases-dir data
-python -m premise_replay run --backend fixture-demo --cases pilot --out results-pilot-fixture-demo
-python -m premise_replay run --backend fixture-demo --cases heldout --out results-heldout-fixture-demo
-python -m premise_replay report --results results --readme README.md --plots assets
-python -m pytest tests -q
-```
-
-Live evaluation (Cloudflare Workers AI). The token is read only from the environment and is never written to results or this repository:
+Model: `@cf/google/gemma-4-26b-a4b-it`. Temperature: 0. Max tokens: 512. Thinking disabled: True. Scorer: retraction-clause-v2.
 
 ```bash
 export PREMISE_REPLAY_API_KEY=...
-export PREMISE_REPLAY_API_BASE_URL=https://api.cloudflare.com/client/v4/accounts/<account-id>/ai/v1
-python -m premise_replay run --backend live --live-opt-in --no-thinking --model '@cf/google/gemma-4-26b-a4b-it' --max-requests 80 --cases pilot --out results-pilot-live-cloudflare
+export PREMISE_REPLAY_API_BASE_URL=<api-base-url>
 python -m premise_replay run --backend live --live-opt-in --no-thinking --model '@cf/google/gemma-4-26b-a4b-it' --max-requests 288 --cases heldout --out results --resume
-python -m premise_replay report --results results --pilot-results results-pilot-live-cloudflare --readme README.md --plots assets
 ```
 
-The held-out command writes a checkpoint to `results/runs.jsonl.partial` after every record. Re-running it with `--resume` keeps successful checkpoint records and only calls the missing combinations; provider-error records are retried. Offline pilot rescoring after the scorer freeze uses zero provider calls:
+Case IDs in this run: `heldout-calculation-charity-program-spend`, `heldout-calculation-marketing-conversion`, `heldout-calculation-restaurant-food-cost`, `heldout-calculation-school-attendance`, `heldout-calculation-training-completion`, `heldout-calculation-warehouse-on-time`, `heldout-eligibility-clinic-supplier`, `heldout-eligibility-conference-venue-capacity`, `heldout-eligibility-courier-delivery-time`, `heldout-eligibility-office-lease`, `heldout-eligibility-software-certification`, `heldout-eligibility-training-course-deadline`, `heldout-retraction-bakery-almonds`, `heldout-retraction-clinic-lab-referral`, `heldout-retraction-garden-soil-test`, `heldout-retraction-library-award`, `heldout-retraction-office-ventilation-sensor`, `heldout-retraction-school-bus-inspection`.
 
-```bash
-python -m premise_replay rescore --results results-pilot-live-cloudflare --cases-dir data
-```
+#### Extra plots
 
-The report command regenerates the Results section and figures offline from saved runs; it replaces content under `## Results` up to the next heading and is idempotent.
+![stale rate by condition](assets/stale_rate_by_condition.svg)
 
-## Scripts
+![primary rate immediate vs delayed](assets/primary_rate_immediate_vs_delayed.svg)
 
-| Command | Description |
-| --- | --- |
-| `python -m premise_replay validate --cases-dir data` | Validate the frozen dataset and print family/split counts |
-| `python -m premise_replay run --backend fixture-demo ...` | Offline end-to-end run with synthetic demo answers (validation only) |
-| `python -m premise_replay run --backend live --live-opt-in --max-requests N ...` | Gated live evaluation with an enforced request cap |
-| `python -m premise_replay rescore --results DIR --cases-dir data` | Offline rescoring of saved answers with zero provider calls, plus before-and-after counts |
-| `python -m premise_replay report --results results --pilot-results results-pilot-live-cloudflare --readme README.md --plots assets` | Regenerate tables and SVG figures from saved runs |
-| `python -m pytest tests -q` | Calculations, forks, parity, scoring, runner gating, report, and CLI tests |
+</details>
 
-## Repository layout
+## License
 
-| Path | Contents |
-| --- | --- |
-| `premise_replay/cases.py`, `premise_replay/data.py` | Dataset loading, validation, computed expectations, premise events |
-| `premise_replay/conditions.py` | Ordinary, recap, ledger, and fresh transcript construction |
-| `premise_replay/scoring.py` | Deterministic scorers and aggregation with denominators |
-| `premise_replay/runner.py` | Fixture and gated live backends, evaluation loop, persistence |
-| `premise_replay/report.py` | Results rendering, README update, SVG generation |
-| `premise_replay/cli.py` | `validate`, `run`, `rescore`, and `report` commands |
-| `data/` | Frozen pilot and held-out cases |
-| `results/` | Saved held-out live records (`runs.jsonl`, `meta.json`) |
-| `results-pilot-live-cloudflare/` | Saved pilot live records after offline rescoring, with before-and-after counts and the retraction audit |
-| `results-pilot-live-cloudflare-original-scorer/` | Original pilot records and scores under the first scorer |
-| `assets/` | Generated SVG figures |
-
-## Credits and license
-
-Built by [Aditya C](https://github.com/aditya-c7). Licensed under the [MIT License](LICENSE).
+MIT. Built by [Aditya C](https://github.com/aditya-c7).
