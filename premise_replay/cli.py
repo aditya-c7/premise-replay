@@ -215,9 +215,21 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 if args.cases in ("pilot", "heldout") and record.get("split") not in (None, args.cases):
                     print("run failed: checkpoint split does not match requested split", file=sys.stderr)
                     return 2
-            initial_records = loaded_partial
-            skip_keys = seen_keys
-            print(f"resume: {len(initial_records)} checkpoint records kept")
+            initial_records = [record for record in loaded_partial if not record.get("provider_error")]
+            skip_keys = {
+                (
+                    str(record.get("case_id") or ""),
+                    str(record.get("condition") or ""),
+                    str(record.get("branch") or ""),
+                    str(record.get("timing") or ""),
+                )
+                for record in initial_records
+            }
+            partial_path.write_text(
+                "".join(json.dumps(record, sort_keys=True) + "\n" for record in initial_records),
+                encoding="utf-8",
+            )
+            print(f"resume: {len(initial_records)} successful checkpoint records kept")
         else:
             partial_path.unlink(missing_ok=True)
     except ValueError as exc:
