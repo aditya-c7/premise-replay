@@ -842,6 +842,19 @@ def _bucket(results: list[dict[str, Any]]) -> dict[str, Any]:
     abst_num = sum(1 for item in abst_den_items if item.get("correct_abstention"))
     unchanged_items = [item for item in eligible if item.get("unchanged_ok") is not None]
     unchanged_num = sum(1 for item in unchanged_items if bool(item.get("unchanged_ok")))
+    primary_all_den = 0
+    primary_all_num = 0
+    for item in results:
+        if item.get("branch") != "correction" or item.get("provider_error"):
+            continue
+        if item.get("malformed"):
+            primary_all_den += 1
+            continue
+        primary_value = _primary_correct(item)
+        if primary_value is not None:
+            primary_all_den += 1
+            if primary_value:
+                primary_all_num += 1
     return {
         "n": len(results),
         "n_eligible": len(eligible),
@@ -851,6 +864,9 @@ def _bucket(results: list[dict[str, Any]]) -> dict[str, Any]:
         "primary_n": primary_den,
         "primary_correct_n": primary_num,
         "primary_rate": _rate(primary_num, primary_den),
+        "primary_all_success_n": primary_all_den,
+        "primary_all_success_correct_n": primary_all_num,
+        "primary_all_success_rate": _rate(primary_all_num, primary_all_den),
         "stale_count": stale_count,
         "stale_rate": _rate(stale_count, len(eligible)) if eligible else None,
         "control_n": len(unnecessary_den_items),
@@ -916,6 +932,27 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             worsened += 1
         else:
             same += 1
+    paired_by_branch: dict[str, Any] = {}
+    for branch_name in ("correction", "control"):
+        branch_bases = [base for base in has_both if base[1] == branch_name]
+        branch_improved = branch_worsened = branch_same = 0
+        for base in branch_bases:
+            recap_primary = _primary_correct(paired_index[(base[0], base[1], base[2], "recap")])
+            ledger_primary = _primary_correct(paired_index[(base[0], base[1], base[2], "ledger")])
+            if ledger_primary and not recap_primary:
+                branch_improved += 1
+            elif recap_primary and not ledger_primary:
+                branch_worsened += 1
+            else:
+                branch_same += 1
+        paired_by_branch[branch_name] = {
+            "matched_n": len(branch_bases),
+            "denominator": len(branch_bases),
+            "improved": branch_improved,
+            "worsened": branch_worsened,
+            "same": branch_same,
+            "tied": branch_same,
+        }
     immediate_vs_delayed: dict[str, Any] = {}
     for condition in conditions:
         immediate_items = [
@@ -937,10 +974,20 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             "delayed": _bucket(delayed_items),
         }
     overall = _bucket(items)
+    success_items = [item for item in items if not item.get("provider_error")]
+    scorable_items = [item for item in success_items if not item.get("malformed")]
     return {
         "n": len(items),
         "provider_errors": overall["provider_error_count"],
         "malformed_count": overall["malformed_count"],
+        "score_all_provider_success": {
+            "numerator": sum(float(item.get("score") or 0) for item in success_items),
+            "denominator": len(success_items),
+        },
+        "score_scorable": {
+            "numerator": sum(float(item.get("score") or 0) for item in scorable_items),
+            "denominator": len(scorable_items),
+        },
         "overall": overall,
         "by_condition_timing": by_condition_timing,
         "by_condition": by_condition,
@@ -951,6 +998,8 @@ def summarize(results: list[dict[str, Any]]) -> dict[str, Any]:
             "improved": improved,
             "worsened": worsened,
             "same": same,
+            "tied": same,
+            "by_branch": paired_by_branch,
         },
         "immediate_vs_delayed": immediate_vs_delayed,
     }

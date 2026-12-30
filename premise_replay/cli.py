@@ -187,12 +187,45 @@ def _cmd_run(args: argparse.Namespace) -> int:
     generated_at = datetime.now(timezone.utc).isoformat()
     out_path = Path(args.out)
     partial_path = out_path / "runs.jsonl.partial"
+    initial_records: list[dict[str, Any]] = []
+    skip_keys: set[tuple[str, str, str, str]] = set()
     try:
         out_path.mkdir(parents=True, exist_ok=True)
-        partial_path.unlink(missing_ok=True)
+        if bool(getattr(args, "resume", False)) and partial_path.exists():
+            loaded_partial = [
+                json.loads(line)
+                for line in partial_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            seen_keys: set[tuple[str, str, str, str]] = set()
+            for record in loaded_partial:
+                key = (
+                    str(record.get("case_id") or ""),
+                    str(record.get("condition") or ""),
+                    str(record.get("branch") or ""),
+                    str(record.get("timing") or ""),
+                )
+                if key in seen_keys:
+                    print(f"run failed: duplicate checkpoint record {key}", file=sys.stderr)
+                    return 2
+                seen_keys.add(key)
+                if record.get("model_id") not in (None, model_id):
+                    print("run failed: checkpoint model does not match requested model", file=sys.stderr)
+                    return 2
+                if args.cases in ("pilot", "heldout") and record.get("split") not in (None, args.cases):
+                    print("run failed: checkpoint split does not match requested split", file=sys.stderr)
+                    return 2
+            initial_records = loaded_partial
+            skip_keys = seen_keys
+            print(f"resume: {len(initial_records)} checkpoint records kept")
+        else:
+            partial_path.unlink(missing_ok=True)
+    except ValueError as exc:
+        print(f"run failed: invalid checkpoint record: {exc}", file=sys.stderr)
+        return 2
     except OSError:
         partial_path = out_path / "runs.jsonl.partial"
-    counter = {"n": 0}
+    counter = {"n": len(initial_records)}
     is_live = args.backend == "live"
 
     def _checkpoint(record: dict[str, Any]) -> None:
@@ -214,6 +247,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
             settings=settings,
             opt_in=opt_in,
             record_callback=_checkpoint,
+            initial_records=initial_records,
+            skip_keys=skip_keys or None,
         )
     except ProviderError as exc:
         print(f"run failed: {exc}", file=sys.stderr)
@@ -225,6 +260,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         model_id = "fixture-demo"
     meta = {
         "provider": provider,
+        "scorer_version": "retraction-clause-v2",
         "model_id": model_id,
         "model": model_id,
         "settings": settings,
@@ -322,17 +358,49 @@ def _cmd_report(args: argparse.Namespace) -> int:
         print(f"report failed: no runs.jsonl in {results_dir}", file=sys.stderr)
         return 1
     results, meta = load_results(results_dir)
+    pilot_results: list[dict[str, Any]] | None = None
+    pilot_before_after: dict[str, Any] | None = None
+    pilot_dir_value = getattr(args, "pilot_results", None)
+    if pilot_dir_value:
+        pilot_dir = Path(pilot_dir_value)
+        if (pilot_dir / "runs.jsonl").exists():
+            pilot_results, _pilot_meta = load_results(pilot_dir)
+            before_after_path = pilot_dir / "scorer-before-after.json"
+            if before_after_path.exists():
+                pilot_before_after = json.loads(before_after_path.read_text(encoding="utf-8"))
     plot_paths = make_plots(results, args.plots)
     readme_path = Path(args.readme)
     plot_relpaths: list[str] = []
     base = readme_path.parent if str(readme_path.parent) else Path(".")
-    for plot_path in plot_paths:
+
+    def _relpath(path_value: str | Path) -> str:
         try:
-            rel = plot_path.resolve().relative_to(base.resolve())
-            plot_relpaths.append(rel.as_posix())
+            return (Path(path_value).resolve().relative_to(base.resolve())).as_posix()
         except Exception:
-            plot_relpaths.append(plot_path.as_posix())
-    update_readme(readme_path, results, meta, plot_relpaths=plot_relpaths)
+            return Path(path_value).as_posix()
+
+    for plot_path in plot_paths:
+        plot_relpaths.append(_relpath(plot_path))
+    raw_links: list[str] = []
+    heldout_rel = _relpath(results_dir / "runs.jsonl")
+    split_values = {str(item.get("split")) for item in results if item.get("split")}
+    records_label = "Held-out live records" if split_values == {"heldout"} else "Live records in this report"
+    raw_links.append(f"[{records_label}]({heldout_rel})")
+    if pilot_dir_value and (Path(pilot_dir_value) / "runs.jsonl").exists():
+        pilot_rel = _relpath(Path(pilot_dir_value) / "runs.jsonl")
+        raw_links.append(f"[Pilot live records, rescored offline]({pilot_rel})")
+        original_dir = Path(str(pilot_dir_value) + "-original-scorer") / "runs.jsonl"
+        if original_dir.exists():
+            raw_links.append(f"[Original pilot records under the first scorer]({_relpath(original_dir)})")
+    update_readme(
+        readme_path,
+        results,
+        meta,
+        plot_relpaths=plot_relpaths,
+        pilot_results=pilot_results,
+        pilot_before_after=pilot_before_after,
+        raw_links=raw_links,
+    )
     print(f"readme: {readme_path}")
     for plot_path in plot_paths:
         print(f"plot: {plot_path}")
@@ -361,6 +429,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="send chat_template_kwargs enable_thinking=false (Cloudflare Workers AI Gemma)",
     )
     run_parser.add_argument("--timeout", type=float, default=60)
+    run_parser.add_argument("--resume", action="store_true", help="keep checkpoint records in runs.jsonl.partial and only call missing combinations")
     run_parser.set_defaults(func=_cmd_run)
     rescore_parser = subparsers.add_parser("rescore")
     rescore_parser.add_argument("--results", default="results-pilot-live-cloudflare")
@@ -371,6 +440,7 @@ def build_parser() -> argparse.ArgumentParser:
     report_parser.add_argument("--results", default="results")
     report_parser.add_argument("--readme", default="README.md")
     report_parser.add_argument("--plots", default="assets")
+    report_parser.add_argument("--pilot-results", default=None)
     report_parser.set_defaults(func=_cmd_report)
     return parser
 

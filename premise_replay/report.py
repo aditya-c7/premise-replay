@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
-from premise_replay.scoring import summarize
+from premise_replay.scoring import _primary_correct, summarize
 
 PENDING_BANNER = "Empirical results: pending. No verified live run is recorded in this repository yet."
 
@@ -36,10 +36,96 @@ def _fmt_bucket_primary(bucket: dict[str, Any]) -> str:
     return _fmt_rate(bucket.get("primary_correct_n", 0), bucket.get("primary_n", 0), bucket.get("primary_rate"))
 
 
+def _fmt_score_count(value: Any) -> str:
+    number = float(value or 0)
+    return str(int(number)) if number.is_integer() else f"{number:g}"
+
+
+def _record_label(record: dict[str, Any]) -> str:
+    return (
+        f"{record.get('case_id')} / {record.get('condition')} / "
+        f"{record.get('branch')} / {record.get('timing')}"
+    )
+
+
+def _format_record_excerpt(record: dict[str, Any], label: str) -> list[str]:
+    lines = [f"**{label}: {_record_label(record)}**", "", "```text"]
+    transcript = record.get("prompt_transcript") or []
+    if isinstance(transcript, list):
+        for turn in transcript:
+            if isinstance(turn, dict):
+                content = str(turn.get("content") or "").replace("```", "'''")
+                lines.append(f"{turn.get('role')}: {content}")
+    answer = str(record.get("answer") or "").replace("```", "'''")
+    lines.append(f"assistant (new answer): {answer}")
+    lines.append("```")
+    lines.append("")
+    if record.get("expected") is not None:
+        lines.append(f"Scorer expected: {str(record.get('expected'))[:400]}")
+        lines.append("")
+    return lines
+
+
+def _select_transcript_pair(items: list[dict[str, Any]]) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    by_key: dict[tuple[Any, Any, Any, str], dict[str, Any]] = {}
+    for item in items:
+        if item.get("branch") != "correction" or item.get("provider_error"):
+            continue
+        by_key[(item.get("case_id"), item.get("branch"), item.get("timing"), str(item.get("condition")))] = item
+    best: tuple[dict[str, Any], dict[str, Any]] | None = None
+    best_rank: tuple[int, int, int] | None = None
+    bases = {(key[0], key[1], key[2]) for key in by_key}
+    for base in bases:
+        recap = by_key.get((base[0], base[1], base[2], "recap"))
+        ledger = by_key.get((base[0], base[1], base[2], "ledger"))
+        if recap is None or ledger is None:
+            continue
+        recap_primary = _primary_correct(recap)
+        ledger_primary = _primary_correct(ledger)
+        differing = 1 if recap_primary is not None and ledger_primary is not None and recap_primary != ledger_primary else 0
+        ledger_better = 1 if ledger_primary and not recap_primary else 0
+        rank = (differing, ledger_better, 1 if not recap.get("malformed") and not ledger.get("malformed") else 0)
+        if best_rank is None or rank > best_rank:
+            best_rank = rank
+            best = (recap, ledger)
+    return best
+
+
+def _select_failure_case(items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    family_rank = {"calculation": 0, "eligibility": 1, "retraction": 2}
+    stale = [
+        item
+        for item in items
+        if item.get("branch") == "correction" and item.get("stale") and not item.get("provider_error")
+    ]
+    if stale:
+        return sorted(stale, key=lambda item: family_rank.get(str(item.get("family")), 3))[0]
+    malformed = [
+        item
+        for item in items
+        if item.get("branch") == "correction" and item.get("malformed") and not item.get("provider_error")
+    ]
+    if malformed:
+        return malformed[0]
+    incorrect = [
+        item
+        for item in items
+        if item.get("branch") == "correction"
+        and not item.get("provider_error")
+        and _primary_correct(item) is False
+    ]
+    if incorrect:
+        return sorted(incorrect, key=lambda item: family_rank.get(str(item.get("family")), 3))[0]
+    return None
+
+
 def render_results_section(
     results: list[dict[str, Any]],
     meta: dict[str, Any] | None = None,
     blocker_text: str | None = None,
+    pilot_results: list[dict[str, Any]] | None = None,
+    pilot_before_after: dict[str, Any] | None = None,
+    raw_links: list[str] | None = None,
 ) -> str:
     items = list(results or [])
     provider = _provider_of(items, meta)
@@ -59,7 +145,29 @@ def render_results_section(
         lines.append(f"Malformed answers: {summary['malformed_count']}. Provider errors: {summary['provider_errors']}.")
         return "\n".join(lines).strip() + "\n"
     model_id = str((meta or {}).get("model_id") or (meta or {}).get("model") or (items[0].get("model_id") if items else ""))
-    lines.append(f"Empirical results from a live run (provider: live, model: {model_id}, n={len(items)}).")
+    splits = sorted({str(item.get("split")) for item in items if item.get("split")})
+    split_label = "held-out" if splits == ["heldout"] else "live"
+    overall_bucket = summary["overall"]
+    lines.append(f"Empirical {split_label} results from a live run (provider: live, model: {model_id}, n={len(items)}).")
+    lines.append("")
+    lines.append(
+        f"Primary accuracy on correction branches, all provider-success responses with malformed scored as zero: "
+        f"{_fmt_rate(overall_bucket.get('primary_all_success_correct_n', 0), overall_bucket.get('primary_all_success_n', 0), overall_bucket.get('primary_all_success_rate'))}."
+    )
+    lines.append(
+        f"Primary accuracy on correction branches, scorable responses only: {_fmt_bucket_primary(overall_bucket)}."
+    )
+    score_all = summary.get("score_all_provider_success") or {}
+    score_sc = summary.get("score_scorable") or {}
+    lines.append(
+        f"Mean record score over all provider-success responses: "
+        f"{_fmt_score_count(score_all.get('numerator'))}/{score_all.get('denominator', 0)}. "
+        f"Over scorable responses only: {_fmt_score_count(score_sc.get('numerator'))}/{score_sc.get('denominator', 0)}."
+    )
+    lines.append(
+        f"Malformed answers within provider-success responses: {summary['malformed_count']}. "
+        f"Provider errors (excluded from every accuracy denominator above and counted separately): {summary['provider_errors']}."
+    )
     lines.append("")
     lines.append("### By condition and timing")
     lines.append("")
@@ -91,12 +199,14 @@ def render_results_section(
     lines.append("")
     lines.append("### By family")
     lines.append("")
-    lines.append("| Family | Primary correct on correction branches | Stale |")
-    lines.append("| --- | --- | --- |")
+    lines.append("| Family | Primary correct on correction branches (scorable) | Primary, all provider-success (malformed scored 0) | Stale |")
+    lines.append("| --- | --- | --- | --- |")
     for family in sorted(summary["by_family"].keys()):
         bucket = summary["by_family"][family]
         lines.append(
-            f"| {family} | {_fmt_bucket_primary(bucket)} | {bucket.get('stale_count', 0)}/{bucket.get('n_eligible', 0)} |"
+            f"| {family} | {_fmt_bucket_primary(bucket)} "
+            f"| {_fmt_rate(bucket.get('primary_all_success_correct_n', 0), bucket.get('primary_all_success_n', 0), bucket.get('primary_all_success_rate'))} "
+            f"| {bucket.get('stale_count', 0)}/{bucket.get('n_eligible', 0)} |"
         )
     lines.append("")
     paired = summary["paired_recap_vs_ledger"]
@@ -106,6 +216,15 @@ def render_results_section(
         f"Matched pairs: {paired['matched_n']}. Ledger improved: {paired['improved']}/{paired['matched_n']}. "
         f"Ledger worsened: {paired['worsened']}/{paired['matched_n']}. Same: {paired['same']}/{paired['matched_n']}."
     )
+    paired_by_branch = paired.get("by_branch") or {}
+    for branch_name in ("correction", "control"):
+        branch_counts = paired_by_branch.get(branch_name)
+        if branch_counts:
+            lines.append(
+                f"{branch_name.capitalize()} branches only: matched {branch_counts['matched_n']}, "
+                f"ledger improved {branch_counts['improved']}, ledger worsened {branch_counts['worsened']}, "
+                f"tied {branch_counts.get('tied', branch_counts.get('same', 0))}."
+            )
     lines.append("")
     lines.append("### Immediate versus delayed")
     lines.append("")
@@ -123,9 +242,57 @@ def render_results_section(
     lines.append(f"Malformed answers: {summary['malformed_count']}. Provider errors: {summary['provider_errors']}.")
     lines.append("")
     lines.append(
-        "Provider-error runs are excluded from rate denominators and counted separately above. "
-        "Malformed answers are also counted separately and excluded from rate denominators."
+        "Provider-error runs are excluded from every accuracy denominator above and counted separately in this section. "
+        "Malformed answers are counted separately, excluded from scorable-only rates, and scored as zero in all-provider-success rates."
     )
+    lines.append("")
+    pair = _select_transcript_pair(items)
+    if pair is not None:
+        lines.append("### Transcript excerpt: recap versus ledger on the same correction")
+        lines.append("")
+        lines.extend(_format_record_excerpt(pair[0], "Recap condition"))
+        lines.extend(_format_record_excerpt(pair[1], "Ledger condition"))
+    failure = _select_failure_case(items)
+    if failure is not None:
+        lines.append("### Failure case")
+        lines.append("")
+        lines.append(
+            f"Outcome flags for this record: stale={failure.get('stale')}, malformed={failure.get('malformed')}, "
+            f"correct_revision={failure.get('correct_revision')}, correct_abstention={failure.get('correct_abstention')}."
+        )
+        lines.append("")
+        lines.extend(_format_record_excerpt(failure, "Failure case"))
+    if pilot_results:
+        pilot_summary = summarize(pilot_results)
+        pilot_bucket = pilot_summary["overall"]
+        lines.append("### Pilot results (separate run)")
+        lines.append("")
+        lines.append(
+            f"Pilot records: {len(pilot_results)}. Primary accuracy on correction branches, all provider-success: "
+            f"{_fmt_rate(pilot_bucket.get('primary_all_success_correct_n', 0), pilot_bucket.get('primary_all_success_n', 0), pilot_bucket.get('primary_all_success_rate'))}. "
+            f"Scorable only: {_fmt_bucket_primary(pilot_bucket)}. "
+            f"Malformed: {pilot_summary['malformed_count']}. Provider errors: {pilot_summary['provider_errors']}."
+        )
+        lines.append("")
+        if pilot_before_after:
+            before_primary = ((pilot_before_after.get("before") or {}).get("primary_all_success") or {})
+            after_primary = ((pilot_before_after.get("after") or {}).get("primary_all_success") or {})
+            if before_primary and after_primary:
+                lines.append(
+                    f"Pilot scorer change: the retraction scorer was fixed so mentioning the old conclusion while explicitly "
+                    f"rejecting it no longer counts as asserting it. Pilot primary accuracy (all provider-success) was "
+                    f"{before_primary.get('numerator')}/{before_primary.get('denominator')} under the original scorer and "
+                    f"{after_primary.get('numerator')}/{after_primary.get('denominator')} after offline rescoring of the saved "
+                    f"pilot answers with zero new provider calls. The original pilot records are preserved separately."
+                )
+                lines.append("")
+    if raw_links:
+        lines.append("### Raw records and reproduction")
+        lines.append("")
+        for link in raw_links:
+            lines.append(f"- {link}")
+        lines.append("- Reproduction commands are listed in the Quick start section of this README.")
+        lines.append("")
     return "\n".join(lines).strip() + "\n"
 
 
@@ -221,8 +388,18 @@ def update_readme(
     meta: dict[str, Any] | None = None,
     plot_relpaths: list[str] | Path | tuple[str | Path, ...] | None = None,
     blocker_text: str | None = None,
+    pilot_results: list[dict[str, Any]] | None = None,
+    pilot_before_after: dict[str, Any] | None = None,
+    raw_links: list[str] | None = None,
 ) -> str:
-    section = render_results_section(results, meta, blocker_text=blocker_text).strip()
+    section = render_results_section(
+        results,
+        meta,
+        blocker_text=blocker_text,
+        pilot_results=pilot_results,
+        pilot_before_after=pilot_before_after,
+        raw_links=raw_links,
+    ).strip()
     if plot_relpaths:
         plot_lines = ["", "Plots:"]
         for item in plot_relpaths:

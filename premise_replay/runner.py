@@ -428,6 +428,8 @@ def run_evaluation(
     settings: dict[str, Any] | None = None,
     opt_in: bool = False,
     record_callback: Any = None,
+    initial_records: list[dict[str, Any]] | None = None,
+    skip_keys: set[tuple[str, str, str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     active_settings = dict(settings or {})
     provider = str(getattr(backend, "provider", "fixture"))
@@ -442,8 +444,9 @@ def run_evaluation(
     if max_requests is not None and int(max_requests) <= 0 and provider == "live":
         raise ProviderError("live backend requires a positive max_requests cap")
     temperature = active_settings.get("temperature", getattr(backend, "temperature", 0))
-    results: list[dict[str, Any]] = []
-    calls = 0
+    results: list[dict[str, Any]] = list(initial_records or [])
+    skip = set(skip_keys or set())
+    calls = len(results)
     for case in cases:
         case_id = str(_get(case, "id") or _get(case, "case_id") or "")
         family = str(_get(case, "family") or "")
@@ -451,6 +454,8 @@ def run_evaluation(
         for condition in conditions:
             for branch in ("correction", "control"):
                 for timing in timings:
+                    if (case_id, condition, branch, timing) in skip:
+                        continue
                     transcript = build_transcript(case, condition, branch, timing)
                     transcript_snapshot = copy.deepcopy(transcript)
                     prompt_text = "\n".join(message["content"] for message in transcript_snapshot)

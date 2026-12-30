@@ -279,6 +279,37 @@ def test_summarize_denominators():
     assert delta_entry["delta"] == -1.0
 
 
+def test_summarize_primary_all_success_counts_malformed_as_zero():
+    results = [
+        make_result("c1", "ordinary", "correction", "immediate", True),
+        make_result("c1", "ordinary", "correction", "delayed", False, malformed=True),
+        make_result("c2", "ordinary", "correction", "immediate", False, provider_error=True),
+        make_result("c1", "recap", "correction", "immediate", False),
+        make_result("c1", "ledger", "correction", "immediate", True),
+        make_result("c1", "recap", "control", "immediate", True, unnecessary=False),
+        make_result("c1", "ledger", "control", "immediate", False, unnecessary=True),
+    ]
+    summary = summarize(results)
+    overall = summary["overall"]
+    assert overall["primary_all_success_n"] == 4
+    assert overall["primary_all_success_correct_n"] == 2
+    assert overall["primary_n"] == 3
+    assert overall["primary_correct_n"] == 2
+    assert summary["score_all_provider_success"]["denominator"] == 6
+    assert summary["score_scorable"]["denominator"] == 5
+    paired = summary["paired_recap_vs_ledger"]
+    assert paired["by_branch"]["correction"] == {
+        "matched_n": 1,
+        "denominator": 1,
+        "improved": 1,
+        "worsened": 0,
+        "same": 0,
+        "tied": 0,
+    }
+    assert paired["by_branch"]["control"]["matched_n"] == 1
+    assert paired["by_branch"]["control"]["worsened"] == 1
+
+
 def test_summarize_retraction_abstention_rate():
     results = [
         make_result("r1", "fresh", "correction", "immediate", True, abstention=True, family="retraction"),

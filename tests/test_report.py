@@ -70,6 +70,31 @@ def test_live_section_tables_and_denominators():
     assert "Provider errors: 0" in section
 
 
+def test_live_section_accuracy_pilot_and_transcripts():
+    pilot_rows = live_results()
+    section = render_results_section(
+        live_results(),
+        {"provider": "live", "model_id": "test-model"},
+        pilot_results=pilot_rows,
+        pilot_before_after={
+            "before": {"primary_all_success": {"numerator": 1, "denominator": 4}},
+            "after": {"primary_all_success": {"numerator": 3, "denominator": 4}},
+        },
+        raw_links=["[Held-out live records](results/runs.jsonl)"],
+    )
+    assert "all provider-success responses with malformed scored as zero" in section
+    assert "scorable responses only" in section
+    assert "Correction branches only" in section
+    assert "Control branches only" in section
+    assert "Transcript excerpt: recap versus ledger" in section
+    assert "Failure case" in section
+    assert "Pilot results (separate run)" in section
+    assert "1/4" in section
+    assert "3/4" in section
+    assert "[Held-out live records](results/runs.jsonl)" in section
+    assert "\u2014" not in section
+
+
 def test_make_plots_valid_svg_with_labels(tmp_path):
     paths = make_plots(live_results(), tmp_path / "assets")
     assert len(paths) == 2

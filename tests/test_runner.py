@@ -208,6 +208,26 @@ def test_validate_cases_basic():
     assert any("probe_question" in error for error in errors)
 
 
+def test_resume_skips_completed_combinations():
+    case = calc_case()
+    first_backend = DemoBackend([case])
+    first = run_evaluation([case], first_backend, conditions=("ordinary",), timings=("immediate",))
+    skip_keys = {
+        (record["case_id"], record["condition"], record["branch"], record["timing"]) for record in first
+    }
+    second_backend = DemoBackend([case])
+    resumed = run_evaluation(
+        [case],
+        second_backend,
+        conditions=("ordinary",),
+        timings=("immediate",),
+        initial_records=first,
+        skip_keys=skip_keys,
+    )
+    assert len(resumed) == len(first)
+    assert second_backend.call_count == 0
+
+
 def test_separate_snapshots_in_run():
     backend = DemoBackend([calc_case()])
     results = run_evaluation([calc_case()], backend, conditions=("ordinary",), timings=("immediate", "delayed"))
